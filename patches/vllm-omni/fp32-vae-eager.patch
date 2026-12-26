@@ -1,0 +1,108 @@
+diff --git a/vllm_omni/diffusion/models/minimax_h3/image_vae.py b/vllm_omni/diffusion/models/minimax_h3/image_vae.py
+index 9eeb6aa..d8407cc 100644
+--- a/vllm_omni/diffusion/models/minimax_h3/image_vae.py
++++ b/vllm_omni/diffusion/models/minimax_h3/image_vae.py
+@@ -10,14 +10,15 @@ single frame, so this module keeps only the image paths of the released VAE:
+ - encode: ImageNet-normalized pixels, cropped top-left to the 16px grid, are
+   encoded in 256px tiles blended over their 64px overlaps; the diagonal
+   Gaussian posterior is *sampled* from the caller's generator;
+-- decode: latents are decoded in the same tiling with BF16 weights under BF16
+-  autocast (the released image recipe), blended, and mapped back to [0, 1].
++- decode: latents are decoded in the same tiling with FP32 master weights under
++  BF16 autocast with its weight cache disabled, blended, and mapped back to [0, 1].
+ """
+ 
+ from __future__ import annotations
+ 
+ import json
+ import math
++import os
+ from collections.abc import Sequence
+ from pathlib import Path
+ from typing import Any
+@@ -489,44 +490,49 @@ class MiniMaxH3ImageVAE(nn.Module):
+     def _decode_tile(self, z: torch.Tensor) -> torch.Tensor:
+         return self.decoder(self.post_quant_conv(z.squeeze(2))).unsqueeze(2)
+ 
+-    def prepare_decoder_weights(self, dtype: torch.dtype = torch.bfloat16) -> None:
+-        """Cast the decoder weights to ``dtype``; the RoPE bases stay FP32 because
+-        the angle math runs in FP32 and rounded bases shift every frequency."""
+-        for module in (self.post_quant_conv, self.decoder):
+-            ropes = [m for m in module.modules() if isinstance(m, _RotaryEmbedding2d)]
+-            rope_buffers = {id(m.inv_freq) for m in ropes}
+-            stale = any(
+-                t.is_floating_point() and t.dtype != dtype
+-                for t in (*module.parameters(), *module.buffers())
+-                if id(t) not in rope_buffers
+-            ) or any(m.inv_freq.dtype != torch.float32 for m in ropes)
+-            if stale:
+-                module.to(dtype)
+-                for m in ropes:
+-                    m.restore_fp32_inv_freq()
+-                self._decode_graphs = None
++    def prepare_decoder_weights(self, dtype: torch.dtype = torch.float32) -> None:
++        """Validate FP32 master parameters and buffers without modifying them.
++
++        Casting rounded weights back to FP32 cannot restore the official values;
++        a contaminated instance must be discarded and loaded again.
++        """
++        if dtype != torch.float32:
++            raise ValueError("MiniMax H3 image VAE requires FP32 master weights (torch.float32)")
++        for name in ("post_quant_conv", "decoder"):
++            module = getattr(self, name)
++            for tensor_name, tensor in (*module.named_parameters(), *module.named_buffers()):
++                if tensor.is_floating_point() and tensor.dtype != torch.float32:
++                    raise ValueError(
++                        f"MiniMax H3 image VAE {name}.{tensor_name} has dtype {tensor.dtype}; "
++                        "discard this instance and reload from official weights; "
++                        "do not use .float() to recover rounded weights"
++                    )
+ 
+     @torch.inference_mode()
+     def decode_latent(self, latent: torch.Tensor, *, group: Any = None, use_cuda_graph: bool = False) -> torch.Tensor:
+         """Normalized ``[B, C, 1, h, w]`` latents to ``[B, 3, 16h, 16w]`` pixels in [0, 1].
+ 
+         ``group`` spreads the tiles over its ranks (every rank returns the full
+-        image, decoded from the first rank's latent). ``use_cuda_graph`` replays
+-        one captured graph per tile shape; the kernels are those of the eager
+-        single-tile decode, so the output is unchanged.
++        image, decoded from the first rank's latent). Graph replay and concurrent
++        tile streams are unsupported with the FP32 master weight lifecycle.
+         """
++        if use_cuda_graph:
++            raise ValueError("MiniMax H3 image VAE requires use_cuda_graph=False; use eager decode")
++        if os.environ.get("H3_EXP016_TILE_GRAPH", "0") != "0":
++            raise ValueError("MiniMax H3 image VAE requires H3_EXP016_TILE_GRAPH=0 (or unset)")
++        if os.environ.get("H3_EXP016_STREAMS", "1") != "1":
++            raise ValueError("MiniMax H3 image VAE requires H3_EXP016_STREAMS=1 (or unset)")
++        self.prepare_decoder_weights()
+         raw = latent.to(device=self.device, dtype=torch.float32)
+         raw = raw * self.latents_std.to(raw.device) + self.latents_mean.to(raw.device)
+         if _group_world(group)[0] > 1:
+             raw = raw.contiguous()
+             dist.broadcast(raw, src=dist.get_global_rank(group, 0), group=group)
+-        self.prepare_decoder_weights(torch.bfloat16)
+         decode_tile = self._decode_tile
+-        if use_cuda_graph and raw.device.type == "cuda":
+-            if getattr(self, "_decode_graphs", None) is None:
+-                self._decode_graphs = _TileGraphs(self._decode_tile, autocast_dtype=torch.bfloat16)
+-            decode_tile = self._decode_graphs
+-        with torch.autocast(device_type=raw.device.type, dtype=torch.bfloat16):
++        # H3_VAE_AUTOCAST_CACHE=1 keeps the BF16 casts of the FP32 master weights alive for this
++        # decode call only (the autocast cache is cleared when the block exits); nothing persists.
++        cache_enabled = os.environ.get("H3_VAE_AUTOCAST_CACHE", "0") == "1"
++        with torch.autocast(device_type=raw.device.type, dtype=torch.bfloat16, cache_enabled=cache_enabled):
+             if self.decoder_tiling:
+                 decoded = self._tiled(raw, decode_tile, latent_in=True, group=group)
+             else:
+--- a/vllm_omni/diffusion/models/minimax_h3/pipeline_minimax_h3_image.py
++++ b/vllm_omni/diffusion/models/minimax_h3/pipeline_minimax_h3_image.py
+@@ -653,7 +653,7 @@
+                 hidden = self.text_encoder.encode_ids(ids, **vision)
+             hidden = hidden[:text_len]
+         hidden = _broadcast_tensor(hidden, dtype=torch.bfloat16, device=self.device)
+-        return hidden.cpu(), tags
++        return hidden, tags
+
+     def _encode_references(
+         self, references: list[Image.Image], grids: list[tuple[int, int]], generator: torch.Generator

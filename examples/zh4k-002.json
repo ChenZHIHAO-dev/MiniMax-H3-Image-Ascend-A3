@@ -1,0 +1,14 @@
+{
+  "session_id": "zh4k-002",
+  "text": "仿水下纪录片的广角画面，潜水员从画面右下侧用两束灯照亮陡峭的珊瑚礁。近处玫红海扇的网状骨骼、蓝紫色软珊瑚与白色沙粒清楚可辨，几条银鱼从断崖裂缝成群转向。中部一只海龟掠过橙色海绵，远处的礁壁随深度变成墨蓝。表现灯柱里的浮游颗粒、水面折射形成的光纹，以及不同深度的颜色衰减。",
+  "extra": {
+    "size": "4096x4096",
+    "num_inference_steps": 6,
+    "guidance_scale": 1,
+    "n": 1,
+    "seed": 20276950,
+    "generator_device": "cpu",
+    "response_format": "b64_json",
+    "output_format": "png"
+  }
+}

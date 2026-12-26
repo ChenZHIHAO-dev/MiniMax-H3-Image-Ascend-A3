@@ -1,0 +1,16 @@
+{
+  "CubeForward.h": {
+    "factory_sha256": "89ca6e6886b1354cd47e67081b72d7aa2d9eed3882e5ddefc30ba10b5924f5c8",
+    "candidate_sha256": "1776d862a8d1880f3605586709aa56e023d6ab76f77ca8021e97d9410d24cfcf"
+  },
+  "VectorForward.h": {
+    "factory_sha256": "da6d68346275a061111be7c2122db8c6e711d047d7744165a3a4130fcc0d9627",
+    "candidate_sha256": "43b5112ffa59935ddb7c7d5e39c6b975db0f9489ea4df57b8a83e1d13a8d571b"
+  },
+  "laser_attention.cpp": {
+    "factory_sha256": "889587d5f1dd2ecd27b0f903e7c6ae33a7b26b7989c717b555d530257ae457e5",
+    "candidate_sha256": "37934e9e0e6b469311cbf33193b679472bdbe4a55475f3b7d92cd0a31f2210e7"
+  },
+  "patch_sha256": "42c76f81d49201a26c9db74441f0d28a489a23e387a1d2191558accd5df5e210",
+  "forward_reverse_replay": true
+}

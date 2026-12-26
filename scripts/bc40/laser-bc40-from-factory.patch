@@ -1,0 +1,427 @@
+--- a/CubeForward.h
++++ b/CubeForward.h
+@@ -40,7 +40,7 @@
+         __gm__ float *__restrict__ gm_rowsum_diag, __gm__ float *__restrict__ gm_rowmax_diag,
+         __gm__ float *__restrict__ gm_rowsum, int32_t Y, int32_t F, int32_t B, int32_t N, int32_t S1, int32_t S2,
+         int32_t D, int32_t nG, int32_t qk_triangle, int32_t sparseMode, int32_t window_length,
+-        __gm__ uint8_t *gm_final);
++        __gm__ uint8_t *gm_final, bool useBc40, __gm__ float *compact_o);
+     __aicore__ inline void Run();
+     __aicore__ inline void PresetFlag();
+     __aicore__ inline void ClearFlag();
+@@ -70,6 +70,9 @@
+     __gm__ WORKSPACE_TYPE *__restrict__ gm_S; // gm_c_cube1;
+     __gm__ float *__restrict__ gm_O;
+     __gm__ bfloat16_t *__restrict__ gm_final;
++    bool use_compact_o_ = false;
++    __gm__ float *compact_o_ = nullptr;
++    int64_t final_query_offset_ = 0;
+     __gm__ TYPE *__restrict__ gm_ones;
+ 
+     __gm__ float *__restrict__ rowsum_gm;
+@@ -183,15 +186,17 @@
+         // 寻址的参数
+         auto left_start_addr = src[idx].left;
+         auto right_start_addr = src[idx].right;
+-        auto result_gm = src[idx].out;
++        final_query_offset_ = src[idx].out - gm_O;
++        auto result_gm = use_compact_o_
++            ? compact_o_ + address.localCoreIndex_ * 2 * BASE_BLOCK_SIZE : src[idx].out;
+         int32_t Ky = src[idx].ky;
+         int32_t Kx = src[idx].kx;
+         int32_t line_stride = src[idx].lineStride;
+         bool upper_right = src[idx].upperRight;
+         bool lower_left = false;
+ 
+-        auto curr_rowmax = rowmax_diag + ((roundId % 2) * MAX_SWITCH_TIME + idx) * BASE_BLOCK_SIZE * Ky;
+-        auto curr_rowsum = rowsum_diag + ((roundId % 2) * MAX_SWITCH_TIME + idx) * BASE_BLOCK_SIZE * Ky;
++        auto curr_rowmax = rowmax_diag + ((roundId % 2) * MAX_SWITCH_TIME + idx) * (use_compact_o_ ? BASE_BLOCK_SIZE / 16 : BASE_BLOCK_SIZE) * Ky;
++        auto curr_rowsum = rowsum_diag + ((roundId % 2) * MAX_SWITCH_TIME + idx) * (use_compact_o_ ? BASE_BLOCK_SIZE / 16 : BASE_BLOCK_SIZE) * Ky;
+ 
+         if (!src[idx].onStartSection) {
+             diag_matmul(result_gm, curr_rowmax, 2, false);
+@@ -340,7 +345,7 @@
+             ping_pong_flag_l1_b_ = 1 - ping_pong_flag_l1_b_;
+         }
+         if (src[idx].onEndSection) {
+-            diag_matmul(src[idx].out, curr_rowsum, src[idx].ky, true);
++            diag_matmul(result_gm, curr_rowsum, src[idx].ky, true);
+         }
+         last_idx = src_len - 1;
+     }
+@@ -353,13 +358,26 @@
+     __cbuf__ float *l1a_buf = ping_flag ? l1_local_diag_ping_ : l1_local_diag_pong_;
+     __cbuf__ float *l1b_buf = ping_flag ? l1_local_attention_ping_ : l1_local_attention_pong_;
+ 
+-    set_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID7);
+-    wait_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID7);
+-
++    if (ky_idx == 0) {
++        set_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID7);
++        wait_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID7);
++    }
++
++    if (use_compact_o_) {
++        // Packed FP32 8x8 blocks, following MindIE-SD PR #809.
++        // Keep the original two L1 slots and their event ordering.
++        copy_gm_to_cbuf(reinterpret_cast<__cbuf__ void *>(l1a_buf),
++            reinterpret_cast<__gm__ void *>(addr.left), 0, 16, 8, 0, 128, (pad_t)0);
++    } else {
+     copy_gm_to_cbuf_multi_nd2nz_b32s(l1a_buf, addr.left, 0, 1, 128, 128, 0, 128, 128, 1, 0);
++    }
+     constexpr int R0 = 16;
+     copy_gm_to_cbuf_multi_nd2nz_b32s(l1b_buf, addr.right, 0, 128 / 16, R0, 128, R0 * 128, 128, R0, 1, R0 * 128);
+ 
++    if (ky_idx != 0) {
++        set_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID7);
++        wait_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID7);
++    }
+     int32_t ca_loops = 128 / 16;
+     set_flag(PIPE_MTE2, PIPE_MTE1, EVENT_ID7);
+     wait_flag(PIPE_MTE2, PIPE_MTE1, EVENT_ID7);
+@@ -391,7 +409,7 @@
+     if (copy_out) {
+         if constexpr (IF_BF16) {
+             copy_matrix_cc_to_gm(
+-                gm_final + (addr.out - gm_O), l0_c_buf, 0, 128, 128, 128, 128, 0b11, F322BF16, 0, false, true);
++                gm_final + (use_compact_o_ ? final_query_offset_ + ky_idx * BASE_BLOCK_SIZE : addr.out - gm_O), l0_c_buf, 0, 128, 128, 128, 128, 0b11, F322BF16, 0, false, true);
+         } else {
+             copy_matrix_cc_to_gm(addr.out, l0_c_buf, 0, 128, 128, 128, 128, 0b11, NoQuant, 0, false, true);
+         }
+@@ -414,7 +432,7 @@
+     for (int32_t y = 0; y < 2; y++) {
+         Addr_Matmul_Fp32 addr;
+         int32_t offset = y * BASE_BLOCK_SIZE;
+-        addr.left = gm_diag + offset;
++        addr.left = gm_diag + (use_compact_o_ ? y * BASE_BLOCK_SIZE / 16 : offset);
+         addr.right = gm_base + offset;
+         addr.out = gm_base + offset;
+         matmul_fp32(addr, ping_flag, copy_out, y);
+@@ -610,6 +628,14 @@
+     uint64_t config = 0x1;
+     set_nd_para(config);
+ 
++    if (use_compact_o_) {
++        constexpr uint64_t init_blocks = BASE_BLOCK_SIZE * sizeof(float) / 32;
++        create_cbuf_matrix(l1_local_diag_ping_, (init_blocks << 16) | 1, static_cast<uint32_t>(0));
++        create_cbuf_matrix(l1_local_diag_pong_, (init_blocks << 16) | 1, static_cast<uint32_t>(0));
++        // SET_L1_2D executes on MTE1; join initialization before any slot reuse.
++        pipe_barrier(PIPE_ALL);
++    }
++
+     uint64_t mode;
+     uint64_t sync_config;
+     is_syn = true;
+@@ -709,12 +735,14 @@
+     __gm__ float *__restrict__ gm_O, __gm__ float *__restrict__ gm_rowsum_diag,
+     __gm__ float *__restrict__ gm_rowmax_diag, __gm__ float *__restrict__ gm_rowsum, int32_t Y, int32_t F, int32_t B,
+     int32_t N, int32_t S1, int32_t S2, int32_t D, int32_t nG, int32_t qk_triangle, int32_t sparseMode,
+-    int32_t window_length, __gm__ uint8_t *gm_final) {
++    int32_t window_length, __gm__ uint8_t *gm_final, bool useBc40, __gm__ float *compact_o) {
+     this->gm_Q = (__gm__ TYPE *__restrict__)gm_Q;
+     this->gm_K = (__gm__ TYPE *__restrict__)gm_K;
+     this->gm_V = (__gm__ half *__restrict__)gm_V;
+     this->gm_S = (__gm__ WORKSPACE_TYPE *__restrict__)gm_S;
+     this->gm_O = gm_O;
++    this->use_compact_o_ = useBc40;
++    this->compact_o_ = compact_o;
+     this->gm_final = reinterpret_cast<__gm__ bfloat16_t *>(gm_final);
+ 
+     this->Y = Y;
+@@ -775,14 +803,16 @@
+     }
+     row_per_batch = N * L;
+     this->rowsum_gm = gm_rowsum;
+-    this->rowsum_diag = gm_rowsum_diag + cur_core_index * BASE_BLOCK_SIZE * 2 * MAX_SWITCH_TIME * 2;
+-    this->rowmax_diag = gm_rowmax_diag + cur_core_index * BASE_BLOCK_SIZE * 2 * MAX_SWITCH_TIME * 2;
++    this->rowsum_diag = gm_rowsum_diag + cur_core_index * (use_compact_o_ ? BASE_BLOCK_SIZE / 16 : BASE_BLOCK_SIZE) * 2 * MAX_SWITCH_TIME * 2;
++    this->rowmax_diag = gm_rowmax_diag + cur_core_index * (use_compact_o_ ? BASE_BLOCK_SIZE / 16 : BASE_BLOCK_SIZE) * 2 * MAX_SWITCH_TIME * 2;
+ 
+     // 寻址模块的初始化
+     address.init(
+         this->B, this->N, this->S1, this->S2, 128, this->G, this->qk_triangle, this->sparseMode, this->window_length);
+     // 设置寻址模块核组信息
+-    address.set_tiling(this->Y * this->F, cur_core_index, 64, 2); // A3
++    address.ky_ = 2;
++    address.blockNumPerCore_ = useBc40 ? 80 : 64;
++    address.set_tiling(this->Y * this->F, cur_core_index, useBc40 ? 80 : 64, 2); // A3
+ }
+ 
+ template <typename TYPE, bool IF_BF16, typename WORKSPACE_TYPE>
+--- a/VectorForward.h
++++ b/VectorForward.h
+@@ -43,7 +43,7 @@
+         int32_t windows_block_num,
+         int32_t maskSeqLength,
+         float scale,
+-        int32_t windowLen
++        int32_t windowLen, bool useBc40
+         // INPUT_T scale
+     );
+     __aicore__ __inline__ void __set_mask(int32_t len)
+@@ -63,6 +63,10 @@
+ 
+     __aicore__ __inline__ void __set_reverse_mask(int32_t len)
+     {
++        if (len == 64) {
++            set_vector_mask((uint64_t)-1, (uint64_t)0);
++            return;
++        }
+         if (len >= MASK_BASE) {
+             set_vector_mask((uint64_t)-1, (uint64_t)-1);
+             return;
+@@ -331,7 +335,7 @@
+     int32_t windows_block_num,
+     int32_t maskSeqLength,
+     float scale,
+-    int32_t windowLen
++    int32_t windowLen, bool useBc40
+     // INPUT_T scale
+ )
+ {
+@@ -353,6 +357,7 @@
+     this->maskSeqLength = maskSeqLength;
+     this->SCALE = scale;
+     this->windowLen = windowLen;
++    this->block_per_core = useBc40 ? 80 : 64;
+ 
+     // 寻址模块的初始化
+     int32_t sparse_mode = this->V_num == 0 ? 0 : 1;
+@@ -471,7 +476,7 @@
+                 int32_t vector_id = get_subblockid();
+ 
+                 form_diagmat(diagExpMaxJMatUbAddr, buf_for_diag_fp32, diag_rowsum_gm +
+-                    section.diagOffset[sectionLoop], 0, 64, vector_id, 0, 1);
++                    (block_per_core == 80 ? section.diagOffset[sectionLoop] / 16 : section.diagOffset[sectionLoop]), 0, 64, vector_id, 0, 1);
+                 set_flag(PIPE_MTE3, PIPE_V, EVENT_ID0);
+                 wait_flag(PIPE_MTE3, PIPE_V, EVENT_ID0);
+             }
+@@ -509,10 +514,16 @@
+     ub_attn_score -> cur_buf_for_vbrcb_rowmax_fp32 = reinterpret_cast<__ubuf__ float *>((uintptr_t)offset);
+     offset += BASE_BLOCK_SIDE_LEN * rowPerTime * SIZE_FP32;     // 精修
+ 
+-    offset = 512 + MAX_LENG_PER_UB_PROC * SIZE_FP32;
++    const int32_t score_capacity = this->block_per_core == 80
++        ? 40 * BASE_BLOCK_SIDE_LEN * rowPerTime : MAX_LENG_PER_UB_PROC;
++    if (this->block_per_core == 80) {
++        offset = ((offset + 511) / 512) * 512;
++    } else {
++        offset = 512 + MAX_LENG_PER_UB_PROC * SIZE_FP32;
++    }
+     //  fp16 attention score 32K
+     ub_attn_score -> buf_for_load_attn_score_fp16 = reinterpret_cast<__ubuf__ INPUT_T *>((uintptr_t)offset);
+-    offset += MAX_LENG_PER_UB_PROC * SIZE_FP16 * 2;
++    offset += score_capacity * SIZE_FP16 * 2;
+ 
+     ub_attn_score -> buf_for_diag_fp32 = reinterpret_cast<__ubuf__ float *>((uintptr_t)offset);
+     offset += BASE_BLOCK_SIDE_LEN/2 * SIZE_FP32 * 2;
+@@ -523,13 +534,13 @@
+ 
+     // Mj
+     ub_attn_score -> maxJVectorUbAddr = reinterpret_cast<__ubuf__ INPUT_T *>((uintptr_t)offset);
+-    offset += BASE_BLOCK_SIDE_LEN/2 * 4 * SIZE_FP16;                                                   //  2K
++    offset += BASE_BLOCK_SIDE_LEN/2 * (16 / rowPerTime) * SIZE_FP16;                                                   //  2K
+     ub_attn_score -> lastMaxJVectorUbAddr = reinterpret_cast<__ubuf__ INPUT_T *>((uintptr_t)offset);
+     offset += BASE_BLOCK_SIDE_LEN/2*section_num* 4 * SIZE_FP16;
+     ub_attn_score -> subMaxValueResultVectorUbAddr = reinterpret_cast<__ubuf__ INPUT_T *>((uintptr_t)offset);
+-    offset += BASE_BLOCK_SIDE_LEN/2* 4 * SIZE_FP16;
++    offset += BASE_BLOCK_SIDE_LEN/2* (16 / rowPerTime) * SIZE_FP16;
+     ub_attn_score -> subMaxValueResultVectorUbAddr_fp32 = reinterpret_cast<__ubuf__ float *>((uintptr_t)offset);
+-    offset += BASE_BLOCK_SIDE_LEN/2* 4 * SIZE_FP32;
++    offset += BASE_BLOCK_SIDE_LEN/2* (16 / rowPerTime) * SIZE_FP32;
+     ub_attn_score -> ljVectorUbAddr = reinterpret_cast<__ubuf__ INPUT_T *>((uintptr_t)offset);
+     offset += BASE_BLOCK_SIDE_LEN * SIZE_FP16;
+     ub_attn_score -> ljVectorUbAddr_fp32 = reinterpret_cast<__ubuf__ float *>((uintptr_t)offset);
+@@ -540,7 +551,7 @@
+     offset += BASE_BLOCK_SIDE_LEN/2*BASE_BLOCK_SIDE_LEN* SIZE_FP32;
+ 
+     ub_attn_score -> pp_buf_for_attn_score_fp16[1] = ub_attn_score -> buf_for_load_attn_score_fp16 +
+-        MAX_LENG_PER_UB_PROC;
++        score_capacity;
+     ub_attn_score -> pp_buf_for_attn_score_fp16[0] = ub_attn_score -> buf_for_load_attn_score_fp16;
+ 
+     ub_attn_score -> pp_buf_for_load_one_block_tri_mask_fp16[1] =
+@@ -713,8 +724,8 @@
+     {   // 64 blk to 32 blk
+         vmax(cur_buf_for_rowmax,
+              cur_buf_for_attn_score,
+-             cur_buf_for_attn_score + BASE_BLOCK_SIDE_LEN * 32,
+-            32 * BASE_BLOCK_SIDE_LEN/ BLOCK_NUM_8 / data_num_per_blk,  // repeat
++             cur_buf_for_attn_score + BASE_BLOCK_SIDE_LEN * 32 * rowPerTime,
++            32 * BASE_BLOCK_SIDE_LEN * rowPerTime/ BLOCK_NUM_8 / data_num_per_blk,  // repeat
+             1, 1, 1, 8, 8, 8);
+ 
+         pipe_barrier(PIPE_V);
+@@ -724,24 +735,24 @@
+     {   // first 32 blk to 16 blk
+         vmax(cur_buf_for_rowmax,
+              cur_buf_for_attn_score,
+-             cur_buf_for_attn_score + BASE_BLOCK_SIDE_LEN * 16,
+-            16 * BASE_BLOCK_SIDE_LEN/ BLOCK_NUM_8 / data_num_per_blk, // repeat
++             cur_buf_for_attn_score + BASE_BLOCK_SIDE_LEN * 16 * rowPerTime,
++            16 * BASE_BLOCK_SIDE_LEN * rowPerTime/ BLOCK_NUM_8 / data_num_per_blk, // repeat
+             1, 1, 1, 8, 8, 8);  // ~~ fp32
+         pipe_barrier(PIPE_V);
+ 
+         // blks between 32 and 48 compare with the previous 16 blk
+         vmax(cur_buf_for_rowmax,
+              cur_buf_for_rowmax,
+-             cur_buf_for_attn_score + BASE_BLOCK_SIDE_LEN * 32,
+-            16 * BASE_BLOCK_SIDE_LEN/ BLOCK_NUM_8 / data_num_per_blk,
++             cur_buf_for_attn_score + BASE_BLOCK_SIDE_LEN * 32 * rowPerTime,
++            16 * BASE_BLOCK_SIDE_LEN * rowPerTime/ BLOCK_NUM_8 / data_num_per_blk,
+             1, 1, 1, 8, 8, 8);      // ~~ fp32
+         pipe_barrier(PIPE_V);
+ 
+         // comparing the last 8 blks with previous 16 blk
+         vmax(cur_buf_for_rowmax,
+              cur_buf_for_rowmax,
+-             cur_buf_for_rowmax + BASE_BLOCK_SIDE_LEN * 8,
+-            8 * BASE_BLOCK_SIDE_LEN/ BLOCK_NUM_8 / data_num_per_blk,
++             cur_buf_for_rowmax + BASE_BLOCK_SIDE_LEN * 8 * rowPerTime,
++            8 * BASE_BLOCK_SIDE_LEN * rowPerTime/ BLOCK_NUM_8 / data_num_per_blk,
+             1, 1, 1, 8, 8, 8);           // ~~ fp32
+         pipe_barrier(PIPE_V);
+ 
+@@ -1190,8 +1201,9 @@
+                     cur_buf_for_vbrcb_rowmax_fp16 + i * 16,
+                     param.section_block_num,
+                         1, 1, 0, rowPerTime * 8, rowPerTime * 8, 0);
+-                pipe_barrier(PIPE_V);
+             }
++            // The four independent row stripes join before the vector exponential.
++            pipe_barrier(PIPE_V);
+         }
+     }
+     else {
+@@ -1280,7 +1292,7 @@
+     bool from_buf_for_attn_score = false;
+     int32_t threshold = 64;
+     int32_t sumrep = 0;
+-    int32_t rowfactor = all_block_num<48 ? rowPerTime : 1;
++    int32_t rowfactor = rowPerTime;
+     if (all_block_num>=16) {
+         while (threshold>all_block_num) {
+             threshold/=2;
+@@ -1292,12 +1304,12 @@
+             1, 1, 1, 8, 8, 8, optcode);
+         pipe_barrier(PIPE_V);
+         if (all_block_num>=48&&all_block_num<64) {
+-            add_max_wrap(cur_buf_for_rowmax, cur_buf_for_rowmax, cur_buf_for_attn_score + BASE_BLOCK_SIDE_LEN * 32,
+-            sumrep, 1, 1, 1, 8, 8, 8, optcode);
++            add_max_wrap(cur_buf_for_rowmax, cur_buf_for_rowmax, cur_buf_for_attn_score + BASE_BLOCK_SIDE_LEN * 32 * rowfactor,
++            sumrep * rowfactor, 1, 1, 1, 8, 8, 8, optcode);
+             pipe_barrier(PIPE_V);
+             threshold = 8;
+-            add_max_wrap(cur_buf_for_rowmax, cur_buf_for_rowmax, cur_buf_for_rowmax + BASE_BLOCK_SIDE_LEN * threshold,
+-            16, 1, 1, 1, 8, 8, 8, optcode);
++            add_max_wrap(cur_buf_for_rowmax, cur_buf_for_rowmax, cur_buf_for_rowmax + BASE_BLOCK_SIDE_LEN * threshold * rowfactor,
++            16 * rowfactor, 1, 1, 1, 8, 8, 8, optcode);
+             pipe_barrier(PIPE_V);
+         }
+         cacl_wrap(cur_buf_for_rowmax, threshold/2, optcode);
+@@ -1347,6 +1359,26 @@
+ template <typename INPUT_T, bool IF_BF16, typename WORKSPACE_T> __aicore__ __inline__ void VectorForward<INPUT_T,
+     IF_BF16, WORKSPACE_T>::form_diagmat(__ubuf__ float * diagmataddr, __ubuf__ float * vecaddr,
+     __gm__ float * gm_addr, int step, int rowsPerDiag, int32_t vector_id, int32_t ping_pong_flag, int type) {
++    if (block_per_core == 80) {
++        // FP32 packed diagonal layout follows MindIE-SD PR #809.
++        event_t events[] = {EVENT_ID1, EVENT_ID2, EVENT_ID3, EVENT_ID4, EVENT_ID5, EVENT_ID6};
++        if (type == 0) {
++            wait_flag(PIPE_MTE3, PIPE_S, events[step]);
++        }
++        const int packed_offset = step * rowsPerDiag * 8;
++        const int first_row = step * rowsPerDiag + vector_id * 64;
++        for (int line = 0; line < rowsPerDiag; ++line) {
++            diagmataddr[packed_offset + line * 8 + (first_row + line) % 8] = vecaddr[line];
++        }
++        set_flag(PIPE_S, PIPE_MTE3, events[step]);
++        wait_flag(PIPE_S, PIPE_MTE3, events[step]);
++        copy_ubuf_to_gm(gm_addr + packed_offset, diagmataddr + packed_offset,
++            0, 1, rowsPerDiag * 8 * sizeof(float) / 32, 0, 0);
++        if (type == 0) {
++            set_flag(PIPE_MTE3, PIPE_S, events[step + 1]);
++        }
++        return;
++    }
+     event_t event_ids[] = {EVENT_ID1, EVENT_ID2, EVENT_ID3, EVENT_ID4, EVENT_ID5, EVENT_ID6};
+     int stepshift=rowsPerDiag*BASE_BLOCK_LENGTH*(step);         // 16*128 32*128
+ 
+@@ -1430,7 +1462,7 @@
+                       maxJVectorUbAddr,
+                       0,   // sid
+                       1,   // nBurst
+-                      256/16,   // lenBurst //8nums;
++                      64 / rowPerTime,   // 64 rows, 16 packed halfwords per stripe;
+                       0,   // srcStride
+                       0);  // dstStride
+     pipe_barrier(PIPE_V);
+@@ -1494,11 +1526,11 @@
+     __ubuf__ INPUT_T* subMaxValueResultVectorUbAddr = ub_attn.subMaxValueResultVectorUbAddr;
+     __ubuf__ float* tempUbAddr = ub_attn.buf_for_record_rowmax_fp32;
+     __ubuf__ INPUT_T* maxJVectorUbAddr = ub_attn.maxJVectorUbAddr;
+-    __ubuf__ INPUT_T* lastMaxJVectorUbAddr = ub_attn.lastMaxJVectorUbAddr + (sectionLoop % 2) * 128 * 2;
++    __ubuf__ INPUT_T* lastMaxJVectorUbAddr = ub_attn.lastMaxJVectorUbAddr + (sectionLoop % 2) * 128 * (8 / rowPerTime);
+     __ubuf__ float* subMaxValueResultVectorUbAddr_fp32 = ub_attn.subMaxValueResultVectorUbAddr_fp32;
+ 
+     // UB清零 每次256/4=64数；
+-    vector_dup(maxJVectorUbAddr, 0, 2, 1, 1, 8, 1);
++    vector_dup(maxJVectorUbAddr, 0, 8 / rowPerTime, 1, 1, 8, 1);
+     pipe_barrier(PIPE_V);
+     vector_dup(ljVectorUbAddr, 0, 1, 1, 1, 8, 1);
+     pipe_barrier(PIPE_V);
+@@ -1577,7 +1609,7 @@
+ 
+ 
+             form_diagmat(diagExpMaxJMatUbAddr, subMaxValueResultVectorUbAddr_fp32+offset,
+-                diag_rowmax_gm+ diag_offset, rowmax_build_step, rowsPerDiag, vector_id, ping_pong_flag, 0);
++                diag_rowmax_gm + (block_per_core == 80 ? diag_offset / 16 : diag_offset), rowmax_build_step, rowsPerDiag, vector_id, ping_pong_flag, 0);
+             rowmax_build_step+=1;
+         }
+ 
+--- a/laser_attention.cpp
++++ b/laser_attention.cpp
+@@ -42,6 +42,17 @@
+     int32_t maskSeqLength = tiling_data->maskSeqLength; // attention mask 的 length
+     float scale = tiling_data->scale;
+     auto aicNum = y * f;
++    // Keep all addresses within the original score + full FP32-O high-water.
++    const int64_t old_score_bytes = static_cast<int64_t>(aicNum) * 128 * 128 * 32 * 2 * sizeof(float);
++    const int64_t compact_o_bytes = static_cast<int64_t>(aicNum) * 2 * 128 * 128 * sizeof(float);
++    const int64_t old_o_bytes = b == 1 && n == 28 && d == 128 && s1 >= 4096 && s1 <= 16640
++        ? static_cast<int64_t>(28) * s1 * 128 * sizeof(float) : 0;
++    bool useBc40 = false;
++#if ORIG_DTYPE_QUERY == DT_BF16
++    useBc40 = b == 1 && n == 28 && d == 128 && s1 == s2 && s1 >= 4096 && s1 <= 16640
++        && s1 % 256 == 0 && qkTriangle == 0 && sparseMode == 0 && windowLen >= 0 && windowLen < 256
++        && (aicNum == 20 || aicNum == 24) && get_block_num() == aicNum && old_o_bytes >= old_score_bytes / 4 + compact_o_bytes;
++#endif
+ 
+     // 尽量限制在192kb以下
+     __gm__ float *__restrict__ gm_attention_out = (__gm__ float *__restrict__)attention_out_gm; // cube最后的输出
+@@ -64,6 +75,10 @@
+     TILING_KEY_IS(0);
+ #endif
+ 
++    // gm_attention_out stays at its original base for valid global pointer offsets.
++    __gm__ float *compact_o = useBc40
++        ? reinterpret_cast<__gm__ float *>(score_gm + (old_score_bytes / 4) * 5) : gm_attention_out;
++
+ #ifdef __DAV_C220_CUBE__
+ #if ORIG_DTYPE_QUERY == DT_BF16
+     CUBE_FORWARD_ONLINE::CubeForward<bfloat16_t, true, half> op;
+@@ -71,12 +86,12 @@
+     CUBE_FORWARD_ONLINE::CubeForward<half, false, half> op;
+ #endif
+     op.Init(q_gm, k_gm, v_gm, score_gm, gm_attention_out, gm_rowsum_diag, gm_rowmax_diag, softmax_log_max_sum, y, f, b,
+-        n, s1, s2, d, g, qkTriangle, sparseMode, windowLen, attention_out_gm);
++        n, s1, s2, d, g, qkTriangle, sparseMode, windowLen, attention_out_gm, useBc40, compact_o);
+     op.Run();
+ #elif __DAV_C220_VEC__
+     VectorForward<half, false, half> op;
+     op.Init(q_gm, k_gm, v_gm, atten_mask_gm, score_gm, gm_attention_out, softmax_log_max_sum, gm_rowsum_diag,
+-        gm_rowmax_diag, s1, s2, n, b, y, qkTriangle, windowLen / BASE_BLOCK_SIDE_LEN, maskSeqLength, scale, windowLen);
++        gm_rowmax_diag, s1, s2, n, b, y, qkTriangle, windowLen / BASE_BLOCK_SIDE_LEN, maskSeqLength, scale, windowLen, useBc40);
+     op.SetHighPrecision(true);
+     op.Run();
+ #endif

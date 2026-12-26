@@ -1,0 +1,37 @@
+--- a/CubeForward.h
++++ b/CubeForward.h
+@@ -353,13 +353,19 @@
+     __cbuf__ float *l1a_buf = ping_flag ? l1_local_diag_ping_ : l1_local_diag_pong_;
+     __cbuf__ float *l1b_buf = ping_flag ? l1_local_attention_ping_ : l1_local_attention_pong_;
+ 
+-    set_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID7);
+-    wait_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID7);
++    if (ky_idx == 0) {
++        set_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID7);
++        wait_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID7);
++    }
+ 
+     copy_gm_to_cbuf_multi_nd2nz_b32s(l1a_buf, addr.left, 0, 1, 128, 128, 0, 128, 128, 1, 0);
+     constexpr int R0 = 16;
+     copy_gm_to_cbuf_multi_nd2nz_b32s(l1b_buf, addr.right, 0, 128 / 16, R0, 128, R0 * 128, 128, R0, 1, R0 * 128);
+ 
++    if (ky_idx != 0) {
++        set_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID7);
++        wait_flag(PIPE_MTE1, PIPE_MTE2, EVENT_ID7);
++    }
+     int32_t ca_loops = 128 / 16;
+     set_flag(PIPE_MTE2, PIPE_MTE1, EVENT_ID7);
+     wait_flag(PIPE_MTE2, PIPE_MTE1, EVENT_ID7);
+--- a/VectorForward.h
++++ b/VectorForward.h
+@@ -1190,8 +1190,9 @@
+                     cur_buf_for_vbrcb_rowmax_fp16 + i * 16,
+                     param.section_block_num,
+                         1, 1, 0, rowPerTime * 8, rowPerTime * 8, 0);
+-                pipe_barrier(PIPE_V);
+             }
++            // The four independent row stripes join before the vector exponential.
++            pipe_barrier(PIPE_V);
+         }
+     }
+     else {

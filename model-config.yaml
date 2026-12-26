@@ -1,0 +1,4 @@
+model-name: MiniMax-H3-Image
+version: 0.1.0
+framework: pytorch
+task: text-to-image

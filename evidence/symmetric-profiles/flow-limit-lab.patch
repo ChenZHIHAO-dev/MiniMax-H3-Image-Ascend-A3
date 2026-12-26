@@ -1,0 +1,38 @@
+--- scripts/diagnose/release_worker.py
++++ scripts/diagnose/release_worker.py
+@@ -951,6 +951,35 @@
+         _mem_maps()
+         from vllm_omni.diffusion.models.minimax_h3 import image_vae
+         pipeline = self.model_runner.pipeline
++        if os.getenv("LAB_CAP"):
++            import torch as labtorch
++            cap = int(os.environ["LAB_CAP"])
++            assert cap in (20, 24)
++            npu = labtorch.npu
++            seen = set()
++            def check_stream(phase):
++                stream = npu.current_stream()
++                assert stream.device_index == dit_device.index
++                current = npu.get_stream_limit(stream)
++                def dims(lim):
++                    return (lim["cube_core_num"],lim["vector_core_num"])
++                if cap == 20 and dims(current) == (24,48):
++                    npu.set_stream_limit(stream,20,40)
++                    current = npu.get_stream_limit(stream)
++                if dims(current) != (cap,2*cap):
++                    raise RuntimeError(f"wrong compute stream {current}")
++                key = phase,stream.stream_id
++                if key not in seen:
++                    seen.add(key)
++                    print(f"LAB136 rank={self.rank} phase={phase} stream={stream.stream_id} caps={dims(current)}",flush=True)
++            check_stream("install")
++            lab_forward = pipeline.transformer.forward
++            assert not inspect.iscoroutinefunction(lab_forward)
++            @functools.wraps(lab_forward)
++            def checked_forward(*a,**kw):
++                check_stream("dit")
++                return lab_forward(*a,**kw)
++            pipeline.transformer.forward = checked_forward
+         path = Path(image_vae.__file__).resolve()
+         digest = hashlib.sha256(path.read_bytes()).hexdigest()
+         dtypes = {str(t.dtype) for module in (pipeline.vae.decoder, pipeline.vae.post_quant_conv)

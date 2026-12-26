@@ -1,0 +1,170 @@
+directory,type,narrative,heading,top_level_data_or_log_files,top_level_data_or_log_examples
+results/exp-001,experiment_directory,results/exp-001/summary.md,exp-001: 单题 4K 冒烟自测(功能验证，非正式成绩),1,run.json
+results/exp-002,experiment_directory,results/exp-002/summary.md,exp-002: 两题稳态测量(开发基线，非官方口径成绩),1,run.json
+results/exp-003,experiment_directory,results/exp-003/summary.md,exp-003: 粗粒度阶段定位(profiler 采集轮),1,stages.csv
+results/exp-004,experiment_directory,results/exp-004/summary.md,exp-004: 候选 A 配置错误记录 —— 未完成有效 TP2 对照，已回退,0,
+results/exp-005-trace,experiment_directory,results/exp-005-trace/summary.md,exp-005：M2 细粒度观测与降级结论,0,
+results/exp-006b,experiment_directory,results/exp-006b/summary.md,exp-006b：10 题开发集基线,1,run.json
+results/exp-007,experiment_directory,results/exp-007/summary.md,exp-007：正确拓扑 TP2 并行布局对照,1,run.json
+results/exp-008,experiment_directory,results/exp-008/summary.md,exp-008：VAE tile 跨 rank 并行 A/B,0,
+results/exp-008b,experiment_directory,,,1,run.json
+results/exp-009,experiment_directory,results/exp-009/summary.md,exp-009：TP2 Holdout、Baseline 对照与重启复现,3,image-diff.csv | image-diff.json | run.json
+results/exp-010c,experiment_directory,,,1,run.json
+results/exp-011b,experiment_directory,,,3,image-diff.csv | image-diff.json | run.json
+results/exp-012,experiment_directory,results/exp-012/summary.md,R0 实测与优化机会,2,quality.json | status.json
+results/exp-013,experiment_directory,results/exp-013/summary.md,R1 双卡 DiT 六步诊断,1,measurements.json
+results/exp-014,experiment_directory,,,9,A1-A2.csv | A1-A2.json | A1-B.csv | A1-B.json | B-A2.csv
+results/exp-015,experiment_directory,,,9,a1-a2.csv | a1-a2.json | a1-b.csv | a1-b.json | b-a2.csv
+results/exp-016,experiment_directory,,,3,RESULTS.txt | RUNBOOK.txt | cpu-prep.json
+results/exp-017,experiment_directory,,,1,RESULTS.txt
+results/exp-018-baseline,experiment_directory,,,1,run.json
+results/exp-019-c06,experiment_directory,results/exp-019-c06/summary.md,exp-019-c06: VAE 单 tile NPUGraph (C06) A/B/C 三臂验证,0,
+results/exp-020-c02,experiment_directory,results/exp-020-c02/summary.md,exp-020-c02: laser q/k 预缩放折叠进 q_norm/k_norm 权重 (C02),0,
+results/exp-021-c07-p0,experiment_directory,results/exp-021-c07-p0/summary.md,exp-021-c07-p0: CANN 双流 NPUGraph 并发重放能力微探针,0,
+results/exp-022-c07-confirm,experiment_directory,,,0,
+results/exp-022-c07-dev2,experiment_directory,results/exp-022-c07-dev2/summary.md,exp-022-c07-dev2 独立验收记录,0,
+results/exp-023-dit-c02c04-laser-fold-merged,experiment_directory,,,0,
+results/exp-025-cpu-regression,experiment_directory,results/exp-025-cpu-regression/summary.md,exp-025 当前工作树独立 CPU 回归,0,
+results/exp-026-c04-gemm,experiment_directory,results/exp-026-c04-gemm/summary.md,C04 L1 GEMM 独立离线核对,1,acceptance.json
+results/exp-027-fp32-dit,experiment_directory,results/exp-027-fp32-dit/summary.md,FP32 VAE 路径下的 C02+C04 完整服务筛选,5,decision.json | image-pairs.json | plan.json | progress.json | result.json
+results/exp-028-torchair-parameter,experiment_directory,results/exp-028-torchair-parameter/summary.md,TorchAir 参数子类边界 NPU 复现,8,manifest.json | npu-before.txt | plain-npu-after.txt | plain.jsonl | progress.json
+results/exp-029-fp32-drift,experiment_directory,results/exp-029-fp32-drift/summary.md,FP32 全关独立重启复测,2,plan.json | postcheck.json
+results/exp-030-indexed-boundary,experiment_directory,results/exp-030-indexed-boundary/summary.md,相邻块 indexed gate / RMSNorm / AdaLN 融合微测,6,boundary-npu-after.txt | boundary.json | manifest.json | npu-before.txt | progress.json
+results/exp-031-torchair-mlp,experiment_directory,results/exp-031-torchair-mlp/summary.md,真实 DiT MLP TorchAir 接入,3,plan.json | progress.json | result.json
+results/exp-032-mlp-screen,experiment_directory,results/exp-032-mlp-screen/summary.md,MLP 区域编译开关筛选,5,decision.json | image-pairs.json | plan.json | progress.json | result.json
+results/exp-033-release-public,experiment_directory,results/exp-033-release-public/summary.md,默认提交入口首轮：记录器失败,1,plan.json
+results/exp-034-release-public,experiment_directory,results/exp-034-release-public/summary.md,提交默认入口：公开2题验收,5,checkpoint-dtypes.json | image-pairs.json | plan.json | progress.json | result.json
+results/exp-035-startup-fix,experiment_directory,results/exp-035-startup-fix/summary.md,exp-035 启动修复候选: 单线程权重装载,1,monitor.jsonl
+results/exp-036-dit-block-probe,experiment_directory,results/exp-036-dit-block-probe/summary.md,exp-036: DiT 单块内 npu.Event 打点(公开题 zh4k-001/002),2,rank-0-pid-58219.jsonl | rank-1-pid-58220.jsonl
+results/exp-037-w8a8-bench,experiment_directory,,,1,bench.json
+results/exp-038-vae-tile,experiment_directory,results/exp-038-vae-tile/summary.md,exp-038：VAE 分块尺寸与单请求 autocast 权重缓存,1,quality.json
+results/exp-042-fa-ab,experiment_directory,,,0,
+results/exp-047-w8a8-mlp-vs-all,experiment_directory,results/exp-047-w8a8-mlp-vs-all/summary.md,exp-047：DiT 算子内临时 W8A8 —— 同会话 mlp 对 all,1,quality.json
+results/exp-048-w8a8-call-vs-request-life,experiment_directory,results/exp-048-w8a8-call-vs-request-life/summary.md,exp-048：W8A8 临时权重的生命周期 —— 逐次调用量化 对 请求内缓存,0,
+results/exp-049-w8a8-call-life-vs-bf16,experiment_directory,results/exp-049-w8a8-call-life-vs-bf16/summary.md,exp-049：DiT 算子内临时 W8A8 对 BF16 —— 同会话 ABBA,1,quality.json
+results/exp-052-release-w8a8-public,experiment_directory,results/exp-052-release-w8a8-public/summary.md,exp-052：提交路径公开题验证（提交仓检出目录内从零重建引擎）,5,monitor.jsonl | npu-smi-after-requests.txt | npu-smi-during-request.txt | requests.json | startup-excerpt.log
+results/exp-053-release-bf16-control,experiment_directory,,,5,monitor.jsonl | npu-smi-after-requests.txt | npu-smi-during-request.txt | requests.json | startup-excerpt.log
+results/exp-054-release-w8a8-probe,experiment_directory,results/exp-054-release-w8a8-probe/summary.md,exp-054：新 worker（加载探测 + 调用级回退）公开题验证,5,monitor.jsonl | npu-smi-after-requests.txt | npu-smi-during-request.txt | requests.json | startup-excerpt.log
+results/exp-055-host-memory,experiment_directory,results/exp-055-host-memory/summary.md,exp-055 主机内存：64 GiB 评测容器下的启动与推理,1,requests.json
+results/exp-056-vae-tile-batch,experiment_directory,results/exp-056-vae-tile-batch/summary.md,exp-056 VAE 分块合批与 W8A8 预算 scale：公开题 19.5 s → 14.0 s,3,quality.json | requests.json | vae-batch-microbench.json
+results/exp-057-attn-quant-probe,experiment_directory,results/exp-057-attn-quant-probe/summary.md,exp-057: 注意力 core 量化路径与剩余耗时分布（Step 2/3 前置核实）,4,ar_split.json | elementwise.json | result.json | result2.json
+results/exp-058-norm-retile,experiment_directory,results/exp-058-norm-retile/summary.md,"exp-058: 碎算子内核重切分(Step 3a)——微基准更快, 服务内无收益, 默认关闭",0,
+results/exp-059-gemm-laser-audit,experiment_directory,results/exp-059-gemm-laser-audit/summary.md,exp-059: 四个 W8A8 GEMM 吞吐核实、laser 注意力排布与前后处理成本,3,check_attn.json | gemm.json | laser_layout.json
+results/exp-060-attn-fused-prepost,experiment_directory,results/exp-060-attn-fused-prepost/summary.md,exp-060: 注意力前后处理融合 + laser 内核接入(H3_ATTN_FUSED_PREPOST),2,attn_prepost.json | check_attn.json
+results/exp-061-quant-fusion,experiment_directory,results/exp-061-quant-fusion/summary.md,exp-061: 把 `npu_dynamic_quant` 融进 Norm/Modulation 内核与 SwiGLU 末尾(未采用),0,
+results/exp-062-served-aliases,experiment_directory,results/exp-062-served-aliases/summary.md,exp-062: 默认入口复验与模型名多别名(`--served-model-name`),0,
+results/exp-063-qk-fused,experiment_directory,results/exp-063-qk-fused/summary.md,exp-063: Q/K 归一化 + RoPE 融合(H3_QK_FUSED),2,compare_runs.txt | server_evidence.txt
+results/exp-064-step4-probes,experiment_directory,results/exp-064-step4-probes/summary.md,exp-064：Step 4 全链路拆解与 W8A8/通信/INT8 注意力探针,2,compare_runs.txt | server_evidence.txt
+results/exp-065-w8a8-off-default,experiment_directory,results/exp-065-w8a8-off-default/summary.md,exp-065: 默认入口关闭 W8A8（BF16 无损路径）冒烟,3,quality.json | requests.json | server_evidence.txt
+results/exp-066-quality-en10-bf16,experiment_directory,results/exp-066-quality-en10-bf16/summary.md,exp-066: 纯 BF16 默认入口在 10 题英文多风格集上的画质基线,2,metrics.json | server_evidence.txt
+results/exp-067-selective-w8a8,experiment_directory,results/exp-067-selective-w8a8/summary.md,exp-067: 保精度选择性 W8A8 十臂消融,2,ablation.json | server_evidence.txt
+results/exp-068-smooth-quant,experiment_directory,results/exp-068-smooth-quant/summary.md,exp-068: fc2 算子内在线 SmoothQuant（十臂全灭后的兜底臂）,2,metrics.json | server_evidence.txt
+results/exp-070-concurrency,experiment_directory,results/exp-070-concurrency/summary.md,"exp-070: 官方同款 5 并发压测与""官方单张慢 6 秒""排查",0,
+results/exp-071-selective-w8a8-followup,experiment_directory,results/exp-071-selective-w8a8-followup/summary.md,exp-071: 选择性 W8A8 候选档补测与选择,0,
+results/exp-072-champ-concurrency,experiment_directory,results/exp-072-champ-concurrency/summary.md,exp-072: 候选档在 5 并发下的表现与 TE 常驻层数,0,
+results/exp-074-gemm-batch,experiment_directory,results/exp-074-gemm-batch/summary.md,exp-074: 5 并发专属路线的可行性探针(batch=2 与跨请求流水线),0,
+results/exp-075-final-candidate,experiment_directory,results/exp-075-final-candidate/summary.md,exp-075: 最终候选组合(`STEPS=1-5 BLOCKS=2-47` + TE 常驻 32 层),0,
+results/exp-076-official-gap-probes,experiment_directory,results/exp-076-official-gap-probes/summary.md,"exp-076: 在本机复现""官方单张慢 6.4 s""的环境变量对照",0,
+results/exp-077-runtime-switches,experiment_directory,results/exp-077-runtime-switches/summary.md,exp-077: 运行时环境变量开关(TASK_QUEUE_ENABLE / CPU_AFFINITY_CONF)与 1 核对照,0,
+results/exp-078-bf16-cliff,experiment_directory,results/exp-078-bf16-cliff/summary.md,"exp-078：纯 BF16 ""+1.85 s 断崖"" 复现尝试、分阶段拆解与 FRACTAL_NZ 微基准",6,exp-079-metrics.json | exp-080-bench_report.json | exp-081-bench_report.json | forensics-exp066.txt | nz-bench.txt
+results/exp-079-cold-triton,experiment_directory,results/exp-079-cold-triton/summary.md,exp-079：注意力布局内核按 prompt 长度重编译（修复与冷缓存验证）,0,
+results/exp-080-pp2-microbench,experiment_directory,results/exp-080-pp2-microbench/summary.md,Exp-080：PP=2 DiT 两阶段流水并行微基准,0,
+results/exp-081-pp2-e2e,experiment_directory,results/exp-081-pp2-e2e/summary.md,Exp-081：`H3_DIT_PP2=1` 端到端服务原型与 5 并发验收,0,
+results/exp-082-bf16-audit,experiment_directory,results/exp-082-bf16-audit/summary.md,Exp-082：纯 BF16 算子与图补漏,0,
+results/exp-083-pr-npu-verify,experiment_directory,results/exp-083-pr-npu-verify/summary.md,Exp-083：PR3 / PR4 NPU 真机复验,0,
+results/exp-084-bf16-fast-probes,experiment_directory,results/exp-084-bf16-fast-probes/summary.md,Exp-084：纯 BF16 四项快筛,0,
+results/exp-085-dit-breakdown-npugraph,experiment_directory,results/exp-085-dit-breakdown-npugraph/summary.md,Exp-085：单步去噪逐算子拆解与 DiT NPUGraph 探针,0,
+results/exp-086-nosync-norm-opt,experiment_directory,results/exp-086-nosync-norm-opt/summary.md,Exp-086：去掉 AdaLN 投影缓存的逐层主机同步（默认开启）；归一化/门控内核优化放弃,0,
+results/exp-087-pp2-e2e,experiment_directory,results/exp-087-pp2-e2e/summary.md,Exp-087：`H3_DIT_PP2=1` 端到端服务原型（默认关闭）,0,
+results/exp-088-stage-overlap,experiment_directory,results/exp-088-stage-overlap/summary.md,Exp-088：`H3_STAGE_OVERLAP=1` 请求级阶段重叠（默认关闭）,0,
+results/exp-089-norm-kernels,experiment_directory,results/exp-089-norm-kernels/summary.md,Exp-089：归一化小算子分段访存 `H3_NORM_OPT=1`（默认关闭）,0,
+results/exp-090-sync-audit,experiment_directory,results/exp-090-sync-audit/summary.md,Exp-090：全链路同步与小通信审计（H3_SYNC_AUDIT）,0,
+results/exp-091-dit-npugraph-e2e,experiment_directory,results/exp-091-dit-npugraph-e2e/summary.md,Exp-091：DiT 50 层循环 NPUGraph 服务化原型（S1）,0,
+results/exp-092-dual-candidates,experiment_directory,results/exp-092-dual-candidates/summary.md,exp-092：PP=2 的显存打磨与候选 A / B 叠加验证,0,
+results/exp-093-runtime-tuning,experiment_directory,results/exp-093-runtime-tuning/summary.md,Exp-093：CANN / HCCL / VAE 运行参数快筛,0,
+results/exp-094-npugraph-multiprompt,experiment_directory,results/exp-094-npugraph-multiprompt/summary.md,exp-094：多 prompt（中英混合、长短不一）NPUGraph 复用核查与 TP=2 回退验收,0,
+results/exp-095-png-torchair-audit,experiment_directory,results/exp-095-png-torchair-audit/summary.md,exp-095：无损 PNG 编码与传输、TorchAir / torch.compile、少核环境变量核查,0,
+results/exp-096-no-mod-allgather,experiment_directory,results/exp-096-no-mod-allgather/summary.md,exp-096：合并调制投影的 AllGather（`H3_NO_MOD_ALLGATHER=1`，默认开启）,0,
+results/exp-096b-lifecycle,experiment_directory,results/exp-096b-lifecycle/summary.md,exp-096b：P0 防退化加固与生命周期验收,0,
+results/exp-098-cfs-throttle,experiment_directory,results/exp-098-cfs-throttle/summary.md,Exp-098：主机核数、CFS 配额与 `OMP_WAIT_POLICY` 对端到端耗时的影响,0,
+results/exp-099-tp-overlap,experiment_directory,results/exp-099-tp-overlap/summary.md,"FC2 overlap on TP=2, 2026-12-14",1,timings.json
+results/exp-101-rc1-service,experiment_directory,results/exp-101-rc1-service/summary.md,双芯 TP2 服务实测 · 2026-12-14,6,exp-101-rc1-base.json | exp-101-rc1-fc2.json | exp-101-rc1-repeat.json | exp-102-cross-gate.json | exp-103-host-alloc.json
+results/exp-105-106-service,experiment_directory,results/exp-105-106-service/summary.md,双芯 TP2 单核对照与文本编码器加载内存,9,exp-105-core0-base.json | exp-105-core0-combo.json | exp-105-core0-fc2.json | exp-106-early-te.json | exp-106-owner-base.json
+results/exp-108-release,experiment_directory,results/exp-108-release/summary.md,双芯 TP2 默认入口验收,1,audit.json
+results/exp-109-outproj,experiment_directory,results/exp-109-outproj/summary.md,注意力输出投影的分块通信实验,1,audit.json
+results/exp-110-112-host,experiment_directory,results/exp-110-112-host/summary.md,昇腾 A3 双芯推理实验 110–112,3,metrics.json | pair.json | tiles.json
+results/exp-113-116-compute,experiment_directory,results/exp-113-116-compute/summary.md,昇腾 A3 双芯 4K 推理实验 113–119,5,blocks.json | metrics.json | native.json | sweep.json | workload.json
+results/exp-120-122-layout,experiment_directory,results/exp-120-122-layout/summary.md,4K 双芯优化实验 120–124,8,fc1.json | fc2.json | out.json | pairs.json | public.json
+results/exp-125-129-dense,experiment_directory,results/exp-125-129-dense/summary.md,MiniMax-H3-Image 双芯实验 125–129,10,analysis.txt | fia.json | gemm.compact.json | lifecycle.txt | pair.json
+results/exp-130-134-nz-attention,experiment_directory,results/exp-130-134-nz-attention/summary.md,H3 双芯实验 130–135　NZ 切分与稠密 Attention,14,130-r0.jsonl | 130-r1.jsonl | 131-r0.jsonl | 131-r1.jsonl | 132-tile.jsonl
+results/exp-136-137-service,experiment_directory,results/exp-136-137-service/summary.md,H3 双芯片服务与稠密注意力验证 · 2026-12-14,20,ada.json | boundary.txt | compile.txt | compile_k.txt | compile_vd.txt
+results/exp-140-142-portability,experiment_directory,results/exp-140-142-portability/summary.md,exp-140～142　NZ 发布候选、LaserAttention 和少核对照,21,bad_digest.txt | boot.txt | checks.txt | device.txt | device_load.txt
+results/exp-143-145-host-laser,experiment_directory,results/exp-143-145-host-laser/summary.md,exp-143～146｜NZ 服务调度与 LaserAttention 同轮对照,23,api2.csv | api2.json | api8.csv | api8.json | combo.log
+results/exp-147-150-nz,experiment_directory,results/exp-147-150-nz/summary.md,MiniMax-H3-Image 双芯推理与启动复核,13,ada2.json | ada8.json | laser2.json | laser24.json | laser8.json
+results/exp-151-154-limits,experiment_directory,results/exp-151-154-limits/summary.md,H3 受限配置下的加载、Q/K 布局与工作区对照,12,R2.json | R8.json | U2.json | U8.json | access151.txt
+results/exp-155-bnsd,experiment_directory,results/exp-155-bnsd/summary.md,exp-155　Q/K 归一化与旋转位置编码直接输出 BNSD,3,D2.json | D8.json | resources.jsonl
+results/exp-156-diagtiles,experiment_directory,results/exp-156-diagtiles/summary.md,exp-156　FP32 对角矩阵紧凑搬运,4,measurements.json | proof.txt | series.txt | stock.json
+results/exp-157-kit,experiment_directory,results/exp-157-kit/summary.md,exp-157　可选 LaserAttention 离线回放,3,affinity.txt | cli-both.log | smoke.txt
+results/exp-158-combo,experiment_directory,results/exp-158-combo/summary.md,exp-158　自定义稠密注意力与 Q/K 直写组合,3,C2.json | C8.json | resources.jsonl
+results/exp-159-verified,experiment_directory,results/exp-159-verified/summary.md,exp-159　第三次提交候选的干净启动与同题回归,4,png.json | replay.txt | resources.jsonl | results.json
+results/exp-160-control,experiment_directory,results/exp-160-control/summary.md,exp-160 same-window Laser control,5,C2.json | C8.json | control.log | resource2.json | resource8.json
+results/exp-160-dynamic-subgraph,experiment_directory,results/exp-160-dynamic-subgraph/summary.md,exp-160 dynamic-length graph boundary,1,proof.txt
+results/exp-161-phase-schedule,experiment_directory,results/exp-161-phase-schedule/summary.md,exp-161 phase-preserving head locality,2,opportunity.txt | proof.txt
+results/exp-162-gated-tail,experiment_directory,results/exp-162-gated-tail/summary.md,exp-162 independent affine tails for native gated RMS,8,compile-native.log | compile-runtime.log | compile.log | offline-native.log | offline-runtime.log
+results/exp-163-projection-layout,experiment_directory,results/exp-163-projection-layout/summary.md,exp-163 modulation projection input/output audit,1,proof.txt
+results/exp-164-request-gaps,experiment_directory,results/exp-164-request-gaps/summary.md,exp-164 request gaps: read-only measurement prepared,1,observed164.json
+results/exp-165-quality159,experiment_directory,,,4,checks.log | cli.log | control.log | pytest.log
+results/exp-165-shape-roofline,experiment_directory,results/exp-165-shape-roofline/summary.md,exp-165 DiT shapes and configured roofline,2,observed_shapes165.json | roofline165.json
+results/exp-166-quality159,experiment_directory,results/exp-166-quality159/summary.md,exp-166 K159 runtime quality gate,3,control.log | hashes.json | resources.json
+results/exp-167-stockcontrol,experiment_directory,results/exp-167-stockcontrol/summary.md,exp-167 original Laser control,5,C2.json | C8.json | control.log | resource2.json | resource8.json
+results/exp-170-gated-static-slices,experiment_directory,results/exp-170-gated-static-slices/summary.md,exp-170 native gated RMS affine via static split views,8,compile.log | ir-bcmlir.txt | ir-source.txt | ir-ttadapter.txt | ir-ttir.txt
+results/exp-171-tail-consumer-overlap,experiment_directory,results/exp-171-tail-consumer-overlap/summary.md,exp-171 deferred tail reduction with original consumer ranges,4,ceiling171.json | proof-server.txt | proof.txt | stages.log
+results/exp-173-static-stage-screen,experiment_directory,results/exp-173-static-stage-screen/summary.md,exp-173 阶段机会静态筛选,0,
+results/exp-174-vector-dependency,experiment_directory,results/exp-174-vector-dependency/summary.md,exp-174 Vector 依赖等待合并,3,proof.txt | proof174.json | short174.json
+results/exp-175-history-compaction,experiment_directory,results/exp-175-history-compaction/summary.md,exp-175 行最大值历史的精确压紧,2,proof.txt | proof175.json
+results/exp-176-residual-sequence-parallel,experiment_directory,results/exp-176-residual-sequence-parallel/summary.md,exp-176 Residual sequence-parallel screening,4,precision-hypotheses.json | proof.txt | summary-cos176-cpu2.json | summary-cos176.json
+results/exp-177-local-modulation-reuse,experiment_directory,results/exp-177-local-modulation-reuse/summary.md,exp-177 单次算子内复用只读调制表,2,proof.txt | proof177.json
+results/exp-178-host-clock,experiment_directory,,,0,
+results/exp-179-mlp-cube-vector-overlap,experiment_directory,results/exp-179-mlp-cube-vector-overlap/summary.md,exp-179 MLP 内部原生 Cube/Vector 流水筛查,2,proof.txt | proof179.json
+results/exp-180-service-laser174,experiment_directory,results/exp-180-service-laser174/summary.md,exp180：174 与原厂同条件服务对照,3,mirror-sha256-second.json | mirror-sha256.json | status180.txt
+results/exp-181-png-thread-budget,experiment_directory,results/exp-181-png-thread-budget/summary.md,exp-181: PNG thread budget and API host accounting,4,cpu2.json | cpu8.json | poll-interface.json | proof.json
+results/exp-182-qk-bnsd-address-only,experiment_directory,results/exp-182-qk-bnsd-address-only/summary.md,exp-182 QK 128 行输出地址筛查,1,proof182.json
+results/exp-183-reverse174,experiment_directory,results/exp-183-reverse174/summary.md,exp183：反序复核174,2,mirror-sha256.json | status.txt
+results/exp-185-history-u32-copy,experiment_directory,results/exp-185-history-u32-copy/summary.md,exp-185 历史值 Scalar uint32 位复制,1,proof185.json
+results/exp-186-default174,experiment_directory,,,9,checks.log | cli.log | control.log | mirror-sha256.json | prep.log
+results/exp-188-fixed-segment-graph-budget,experiment_directory,results/exp-188-fixed-segment-graph-budget/summary.md,exp-188 固定MLP区间图：CPU筛查和最小验证,6,budget188.json | math188.json | mirror-pipeline-matrix-sha256.json | pipeline-paired-audit188.json | plan188.json
+results/exp-189-quality174,experiment_directory,results/exp-189-quality174/summary.md,exp189：174同树质量验收,4,acceptance189.json | control.log | prep.log | source-binding.json
+results/exp-191-single-mlp-graph,experiment_directory,results/exp-191-single-mlp-graph/summary.md,191 status,1,manifest.json
+results/exp-192-batch188,experiment_directory,,,2,cpu2-control.log | summary192.json
+results/exp-194-nz-reverse-split,experiment_directory,results/exp-194-nz-reverse-split/README.md,"194 current TP2 NZ reverse split, bounded discriminator",3,history130.json | linear-manifest.json | manifest.json
+results/exp-195-clean147-v174,experiment_directory,,,0,
+results/exp-200-single-gemm-graph,experiment_directory,results/exp-200-single-gemm-graph/README.md,200 single fixed GEMM graph: two effective lengths,1,manifest.json
+results/exp-201-bc64-offline,experiment_directory,,,5,compiled-metadata.json | control-exact-env.log | control.log | source-validation.json | text-compare-functions.json
+results/exp-203-full-dit-single-bucket-audit,experiment_directory,results/exp-203-full-dit-single-bucket-audit/summary.md,203 原exp094完整50块图：单桶动态长度最终审查,0,
+results/exp-204-a778-service-baseline,experiment_directory,,,2,archive-manifest.json | mirror-preflight-sha256.json
+results/exp-206-quality-review,experiment_directory,,,9,control.log | cpu2.log | cpu8.log | manifest.json | mirror-quality-sha256.json
+results/exp-206-sp176-service,experiment_directory,results/exp-206-sp176-service/summary.md,206：TP2残差行分片服务对照,0,
+results/exp-209-bf16-partial-rs,experiment_directory,results/exp-209-bf16-partial-rs/summary.md,209：保BF16 partial的标准RS对照,0,
+results/exp-210-default176-quality,experiment_directory,results/exp-210-default176-quality/summary.md,210：默认24核原厂Laser+176质量回归,1,evidence-binding.json
+results/exp-212-afternoon-static-review,experiment_directory,,,0,
+results/exp-213-bc40-bc32-offline,experiment_directory,results/exp-213-bc40-bc32-offline/summary.md,213：Bc40/R4与同修Bc32公共入口对照,7,compile-source-proof.json | compiled-metadata.json | control.log | mirror-numeric-timing-sha256.json | mirror-sha256.json
+results/exp-216-service-bc40,experiment_directory,results/exp-216-service-bc40/summary.md,216：9a7+Bc40完整服务对照（开发区）,1,source-mirror-sha256.json
+results/exp-217-agmm-screen,experiment_directory,,,1,mirror-sha256.json
+results/exp-218-agmm-service,experiment_directory,results/exp-218-agmm-service/summary.md,218独立发布增量（开发候选）,0,
+results/exp-222-agmm-nfs,experiment_directory,results/exp-222-agmm-nfs/summary.md,exp-222 · AGMM、Bc40 与双进程分片加载,0,
+results/exp-223-release,experiment_directory,results/exp-223-release/summary.md,exp-223 · 昇腾 A3 双芯发布核验,0,
+results/exp-231-release-docs,experiment_directory,results/exp-231-release-docs/summary.md,231：第二轮文档发布记录,0,
+results/experiment-inventory,supporting_directory,results/experiment-inventory/summary.md,Latest takeover update (2026-12-08),1,inventory.json
+results/final-acceptance,supporting_directory,results/final-acceptance/CLOSEOUT.txt,,17,CLOSEOUT.txt | decision.json | engine-provenance.json | legacy-manifest.json | measurements.json
+results/final-internal,supporting_directory,results/final-internal/summary.md,FINAL-INTERNAL: C06 候选独立冻结集内部验收,0,
+results/official-9ec3342,supporting_directory,results/official-9ec3342/summary.md,官方9ec3342初始化超时：与2cf1b23分阶段对照,1,source-sha256.json
+results/official-a778d66,supporting_directory,results/official-a778d66/summary.md,a778d66 平台评测战报,1,summary.json
+results/official-eval-deac620,supporting_directory,,,1,facts.json
+results/parameter-inventory,supporting_directory,,,1,README.txt
+results/pr-materials-20261215,supporting_directory,,,1,materials-sha256.json
+results/service-validation-20261215,supporting_directory,results/service-validation-20261215/README.md,候选服务隔离验收准备（CPU材料，尚未授权新服务）,1,manifest.json
+results/submission-readiness,supporting_directory,,,6,aiperf-install.json | cleanup-npu.txt | cleanup.json | prepare-engine.txt | requirements.json
+results/takeover-closeout,supporting_directory,results/takeover-closeout/summary.md,本轮接管与提交测试版收尾（2026-12-08）,0,
+results/vae-fp32-repair,supporting_directory,,,2,per_tensor.json | probe.json
+results/weight-reuse-audit,supporting_directory,results/weight-reuse-audit/summary.md,固定引擎 VAE 权重专项实证审计,2,audit-attempt-02.json | dit-scaling.json
+results/window-closeout,supporting_directory,results/window-closeout/summary.md,窗口收尾：工程、候选与交付状态,0,

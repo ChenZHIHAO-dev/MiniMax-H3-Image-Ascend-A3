@@ -1,0 +1,6 @@
+{
+  "engine_base_sha": "eb8b991ff692c3c304472044ef18772c65bc7eee",
+  "patch_sha256": "e616cd0f17f23f7a086f1b9ce9a25d559efc45573a7b9cee4f22642065f0aee8",
+  "image_vae_sha256": "f1b48e07c2930c377da2fcfed1098743fef2f50636cec7b5e667d94bc312a390",
+  "pipeline_sha256": "145153136c14ba5447eab41c4bca86d9103eb2efda865624ea629035e0d8b07d"
+}
