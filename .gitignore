@@ -4,3 +4,10 @@ __pycache__/
 .ruff_cache/
 *.pyc
 results/exp-*/
+
+# Local lab environments and generated runs; curated benchmarks remain tracked.
+.venv/
+.local-lab-runs/
+# Local collaboration notes are never publication assets.
+AGENTS.md
+开发记录.md

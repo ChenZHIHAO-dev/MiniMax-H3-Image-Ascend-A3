@@ -1,0 +1,111 @@
+{
+  "status": "unsupported_on_test_stack",
+  "smoke_sequence": 512,
+  "profiles_attempted": [
+    "24/48"
+  ],
+  "shapes": {
+    "k": 5376,
+    "n": 14336
+  },
+  "device": "Ascend910_9382",
+  "soc_reported": "ascend910_93",
+  "cann": "9.2.1",
+  "fused_symbol": "torch_npu.npu_mm_all_reduce_base",
+  "error_code": 161001,
+  "operator_error": "Execution_Error(EZ1009): Failed to execute operator MatmulAllReduce_16. SoC version ascend910_93 verification failed; diagnostics list unsupported SoC or missing/invalid binary configuration/package.",
+  "ranks": [
+    {
+      "rank": 0,
+      "torch": "2.10.0+cpu",
+      "torch_npu": "2.10.0.post7",
+      "statuses": [
+        {
+          "component": "stream",
+          "rank": 0,
+          "arm": "standalone",
+          "cube": 24,
+          "vector": 48,
+          "readback": {
+            "cube_core_num": 24,
+            "vector_core_num": 48
+          },
+          "status": "verified"
+        },
+        {
+          "component": "stream",
+          "rank": 0,
+          "arm": "mc2",
+          "cube": 24,
+          "vector": 48,
+          "readback": {
+            "cube_core_num": 24,
+            "vector_core_num": 48
+          },
+          "status": "verified"
+        },
+        {
+          "component": "standalone",
+          "sequence": 512,
+          "cube": 24,
+          "vector": 48,
+          "rank": 0,
+          "status": "correct",
+          "max_abs_error": 0.6831207275390625,
+          "dtype": "torch.bfloat16",
+          "reference": "FP32 matmul selected4x16 then HCCL SUM; finite tolerance BF16 rounding"
+        },
+        {
+          "component": "scan",
+          "status": "failed"
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "torch": "2.10.0+cpu",
+      "torch_npu": "2.10.0.post7",
+      "statuses": [
+        {
+          "component": "stream",
+          "rank": 1,
+          "arm": "standalone",
+          "cube": 24,
+          "vector": 48,
+          "readback": {
+            "cube_core_num": 24,
+            "vector_core_num": 48
+          },
+          "status": "verified"
+        },
+        {
+          "component": "stream",
+          "rank": 1,
+          "arm": "mc2",
+          "cube": 24,
+          "vector": 48,
+          "readback": {
+            "cube_core_num": 24,
+            "vector_core_num": 48
+          },
+          "status": "verified"
+        },
+        {
+          "component": "standalone",
+          "sequence": 512,
+          "cube": 24,
+          "vector": 48,
+          "rank": 1,
+          "status": "correct",
+          "max_abs_error": 0.6831207275390625,
+          "dtype": "torch.bfloat16",
+          "reference": "FP32 matmul selected4x16 then HCCL SUM; finite tolerance BF16 rounding"
+        },
+        {
+          "component": "scan",
+          "status": "failed"
+        }
+      ]
+    }
+  ]
+}

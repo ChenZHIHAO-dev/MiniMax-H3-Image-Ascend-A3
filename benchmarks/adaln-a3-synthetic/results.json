@@ -1,0 +1,516 @@
+{
+  "scope": "synthetic_single_projection_component_only",
+  "versions": {
+    "torch": "2.10.0+cpu",
+    "torch_npu": "2.10.0.post7"
+  },
+  "shape": {
+    "steps": 6,
+    "input": 2688,
+    "output": 96768,
+    "hidden": 5376,
+    "modalities": 3,
+    "expand": 6
+  },
+  "dtype": "bfloat16",
+  "same_batch_repeat_bit_equal": true,
+  "rows": [
+    {
+      "step": 0,
+      "bit_equal": true,
+      "max_abs": 0.0,
+      "dynamic_sha256": "a5f6a980d3c5ce912377d818a6f76261bbf33d80f186a12b4699bcd329e57ead",
+      "table_sha256": "a5f6a980d3c5ce912377d818a6f76261bbf33d80f186a12b4699bcd329e57ead"
+    },
+    {
+      "step": 1,
+      "bit_equal": true,
+      "max_abs": 0.0,
+      "dynamic_sha256": "2cd99d454b2dd58a23e25ca4a271bc2388ac49d3de5abc93d7fb852bb7fe9311",
+      "table_sha256": "2cd99d454b2dd58a23e25ca4a271bc2388ac49d3de5abc93d7fb852bb7fe9311"
+    },
+    {
+      "step": 2,
+      "bit_equal": true,
+      "max_abs": 0.0,
+      "dynamic_sha256": "3a6532152d718f81931f225626848a62041ee85919837bd218b81ce22bceda10",
+      "table_sha256": "3a6532152d718f81931f225626848a62041ee85919837bd218b81ce22bceda10"
+    },
+    {
+      "step": 3,
+      "bit_equal": true,
+      "max_abs": 0.0,
+      "dynamic_sha256": "eb157e9b48533ceff01c10e9181dcb888f0442d3127b1524e082e6203be7b85b",
+      "table_sha256": "eb157e9b48533ceff01c10e9181dcb888f0442d3127b1524e082e6203be7b85b"
+    },
+    {
+      "step": 4,
+      "bit_equal": true,
+      "max_abs": 0.0,
+      "dynamic_sha256": "26ea5d55530efa5478fa756b0f0aaa980088a85ebe34852509e8ff05949bbdc1",
+      "table_sha256": "26ea5d55530efa5478fa756b0f0aaa980088a85ebe34852509e8ff05949bbdc1"
+    },
+    {
+      "step": 5,
+      "bit_equal": true,
+      "max_abs": 0.0,
+      "dynamic_sha256": "4a0102794698163200901c764e11dadf221ce8e582334aa212884514ad9ed2d1",
+      "table_sha256": "4a0102794698163200901c764e11dadf221ce8e582334aa212884514ad9ed2d1"
+    }
+  ],
+  "all_single_row_bit_equal": true,
+  "rejected_off_catalog": [
+    -1,
+    6,
+    99
+  ],
+  "precompute_device_ms": 205.34848022460938,
+  "memory_bytes": {
+    "initial": {
+      "allocated": 0,
+      "reserved": 0,
+      "max_allocated": 0
+    },
+    "dynamic_live": {
+      "allocated": 520452096,
+      "reserved": 524288000,
+      "max_allocated": 520452096
+    },
+    "setup_live": {
+      "allocated": 521613824,
+      "reserved": 545259520,
+      "max_allocated": 523581440
+    },
+    "before_release": {
+      "allocated": 521613824,
+      "reserved": 545259520,
+      "max_allocated": 527437312
+    },
+    "after_release": {
+      "allocated": 1194496,
+      "reserved": 545259520,
+      "max_allocated": 527437312
+    },
+    "after_empty_cache": {
+      "allocated": 1194496,
+      "reserved": 23068672,
+      "max_allocated": 527437312
+    }
+  },
+  "theoretical_weight_bias_bytes": 520418304,
+  "theoretical_table_bytes": 1161216,
+  "timings": [
+    {
+      "arm": "dynamic",
+      "samples": [
+        {
+          "device_ms_six_steps": 2.7058000564575195,
+          "sync_wall_ms_six_steps": 2.860159846022725
+        },
+        {
+          "device_ms_six_steps": 2.61926007270813,
+          "sync_wall_ms_six_steps": 2.7800300158560276
+        },
+        {
+          "device_ms_six_steps": 2.617079973220825,
+          "sync_wall_ms_six_steps": 2.7906298637390137
+        },
+        {
+          "device_ms_six_steps": 2.6420400142669678,
+          "sync_wall_ms_six_steps": 2.758460119366646
+        },
+        {
+          "device_ms_six_steps": 2.637239933013916,
+          "sync_wall_ms_six_steps": 2.747640013694763
+        },
+        {
+          "device_ms_six_steps": 2.638279914855957,
+          "sync_wall_ms_six_steps": 2.744039986282587
+        },
+        {
+          "device_ms_six_steps": 2.6587400436401367,
+          "sync_wall_ms_six_steps": 2.766739809885621
+        },
+        {
+          "device_ms_six_steps": 2.629499912261963,
+          "sync_wall_ms_six_steps": 2.7377200312912464
+        },
+        {
+          "device_ms_six_steps": 2.6331400871276855,
+          "sync_wall_ms_six_steps": 2.7441000565886497
+        },
+        {
+          "device_ms_six_steps": 2.644860029220581,
+          "sync_wall_ms_six_steps": 2.761309966444969
+        },
+        {
+          "device_ms_six_steps": 2.636899948120117,
+          "sync_wall_ms_six_steps": 2.74287979118526
+        },
+        {
+          "device_ms_six_steps": 2.619379997253418,
+          "sync_wall_ms_six_steps": 2.738890005275607
+        },
+        {
+          "device_ms_six_steps": 2.6403400897979736,
+          "sync_wall_ms_six_steps": 2.755159977823496
+        },
+        {
+          "device_ms_six_steps": 2.6361000537872314,
+          "sync_wall_ms_six_steps": 2.741570118814707
+        },
+        {
+          "device_ms_six_steps": 2.6451399326324463,
+          "sync_wall_ms_six_steps": 2.7547799982130527
+        },
+        {
+          "device_ms_six_steps": 2.6353800296783447,
+          "sync_wall_ms_six_steps": 2.736409893259406
+        },
+        {
+          "device_ms_six_steps": 2.626739978790283,
+          "sync_wall_ms_six_steps": 2.732459921389818
+        },
+        {
+          "device_ms_six_steps": 2.6298999786376953,
+          "sync_wall_ms_six_steps": 2.731200074777007
+        },
+        {
+          "device_ms_six_steps": 2.642080068588257,
+          "sync_wall_ms_six_steps": 2.7476202230900526
+        },
+        {
+          "device_ms_six_steps": 2.6309399604797363,
+          "sync_wall_ms_six_steps": 2.7435601223260164
+        },
+        {
+          "device_ms_six_steps": 2.6315999031066895,
+          "sync_wall_ms_six_steps": 2.741280011832714
+        },
+        {
+          "device_ms_six_steps": 2.644659996032715,
+          "sync_wall_ms_six_steps": 2.763389842584729
+        },
+        {
+          "device_ms_six_steps": 2.6321399211883545,
+          "sync_wall_ms_six_steps": 2.743890043348074
+        },
+        {
+          "device_ms_six_steps": 2.634619951248169,
+          "sync_wall_ms_six_steps": 2.7374899946153164
+        }
+      ],
+      "median_device_ms_six_steps": 2.635740041732788,
+      "median_sync_wall_ms_six_steps": 2.7440700214356184
+    },
+    {
+      "arm": "lookup",
+      "samples": [
+        {
+          "device_ms_six_steps": 0.11311999708414078,
+          "sync_wall_ms_six_steps": 0.23246998898684978
+        },
+        {
+          "device_ms_six_steps": 0.11556000262498856,
+          "sync_wall_ms_six_steps": 0.22817007265985012
+        },
+        {
+          "device_ms_six_steps": 0.10509999841451645,
+          "sync_wall_ms_six_steps": 0.2275398001074791
+        },
+        {
+          "device_ms_six_steps": 0.11683999747037888,
+          "sync_wall_ms_six_steps": 0.2267099916934967
+        },
+        {
+          "device_ms_six_steps": 0.12065999954938889,
+          "sync_wall_ms_six_steps": 0.22958009503781796
+        },
+        {
+          "device_ms_six_steps": 0.11900000274181366,
+          "sync_wall_ms_six_steps": 0.2330599818378687
+        },
+        {
+          "device_ms_six_steps": 0.11219999939203262,
+          "sync_wall_ms_six_steps": 0.2274801954627037
+        },
+        {
+          "device_ms_six_steps": 0.123819999396801,
+          "sync_wall_ms_six_steps": 0.24145981296896935
+        },
+        {
+          "device_ms_six_steps": 0.11977999657392502,
+          "sync_wall_ms_six_steps": 0.2376600168645382
+        },
+        {
+          "device_ms_six_steps": 0.11283999681472778,
+          "sync_wall_ms_six_steps": 0.22826995700597763
+        },
+        {
+          "device_ms_six_steps": 0.11550000309944153,
+          "sync_wall_ms_six_steps": 0.23237010464072227
+        },
+        {
+          "device_ms_six_steps": 0.11618000268936157,
+          "sync_wall_ms_six_steps": 0.23560994304716587
+        },
+        {
+          "device_ms_six_steps": 0.11456000059843063,
+          "sync_wall_ms_six_steps": 0.23283995687961578
+        },
+        {
+          "device_ms_six_steps": 0.12290000170469284,
+          "sync_wall_ms_six_steps": 0.22564013488590717
+        },
+        {
+          "device_ms_six_steps": 0.11097999662160873,
+          "sync_wall_ms_six_steps": 0.2327000256627798
+        },
+        {
+          "device_ms_six_steps": 0.1227400004863739,
+          "sync_wall_ms_six_steps": 0.2464300487190485
+        },
+        {
+          "device_ms_six_steps": 0.11550000309944153,
+          "sync_wall_ms_six_steps": 0.2286899834871292
+        },
+        {
+          "device_ms_six_steps": 0.12476000189781189,
+          "sync_wall_ms_six_steps": 0.23980997502803802
+        },
+        {
+          "device_ms_six_steps": 0.12027999758720398,
+          "sync_wall_ms_six_steps": 0.23039989173412323
+        },
+        {
+          "device_ms_six_steps": 0.11999999731779099,
+          "sync_wall_ms_six_steps": 0.22666994482278824
+        },
+        {
+          "device_ms_six_steps": 0.11838000267744064,
+          "sync_wall_ms_six_steps": 0.2279400359839201
+        },
+        {
+          "device_ms_six_steps": 0.11631999909877777,
+          "sync_wall_ms_six_steps": 0.22774003446102142
+        },
+        {
+          "device_ms_six_steps": 0.10717999935150146,
+          "sync_wall_ms_six_steps": 0.22230995818972588
+        },
+        {
+          "device_ms_six_steps": 0.11394000053405762,
+          "sync_wall_ms_six_steps": 0.241830013692379
+        }
+      ],
+      "median_device_ms_six_steps": 0.11625000089406967,
+      "median_sync_wall_ms_six_steps": 0.2299899933859706
+    },
+    {
+      "arm": "lookup",
+      "samples": [
+        {
+          "device_ms_six_steps": 0.11462000012397766,
+          "sync_wall_ms_six_steps": 0.22821989841759205
+        },
+        {
+          "device_ms_six_steps": 0.11150000244379044,
+          "sync_wall_ms_six_steps": 0.22493000142276287
+        },
+        {
+          "device_ms_six_steps": 0.11208000034093857,
+          "sync_wall_ms_six_steps": 0.22571999579668045
+        },
+        {
+          "device_ms_six_steps": 0.11022000014781952,
+          "sync_wall_ms_six_steps": 0.22464990615844727
+        },
+        {
+          "device_ms_six_steps": 0.10924000293016434,
+          "sync_wall_ms_six_steps": 0.22443989291787148
+        },
+        {
+          "device_ms_six_steps": 0.1058799996972084,
+          "sync_wall_ms_six_steps": 0.2237800508737564
+        },
+        {
+          "device_ms_six_steps": 0.11184000223875046,
+          "sync_wall_ms_six_steps": 0.23613986559212208
+        },
+        {
+          "device_ms_six_steps": 0.11584000289440155,
+          "sync_wall_ms_six_steps": 0.22396002896130085
+        },
+        {
+          "device_ms_six_steps": 0.11829999834299088,
+          "sync_wall_ms_six_steps": 0.22477004677057266
+        },
+        {
+          "device_ms_six_steps": 0.11795999854803085,
+          "sync_wall_ms_six_steps": 0.22550998255610466
+        },
+        {
+          "device_ms_six_steps": 0.1231599971652031,
+          "sync_wall_ms_six_steps": 0.23777992464601994
+        },
+        {
+          "device_ms_six_steps": 0.12163999676704407,
+          "sync_wall_ms_six_steps": 0.23531983606517315
+        },
+        {
+          "device_ms_six_steps": 0.11184000223875046,
+          "sync_wall_ms_six_steps": 0.22600986994802952
+        },
+        {
+          "device_ms_six_steps": 0.11507999897003174,
+          "sync_wall_ms_six_steps": 0.22551999427378178
+        },
+        {
+          "device_ms_six_steps": 0.11382000148296356,
+          "sync_wall_ms_six_steps": 0.24573993869125843
+        },
+        {
+          "device_ms_six_steps": 0.11760000139474869,
+          "sync_wall_ms_six_steps": 0.22234022617340088
+        },
+        {
+          "device_ms_six_steps": 0.10790000110864639,
+          "sync_wall_ms_six_steps": 0.22556004114449024
+        },
+        {
+          "device_ms_six_steps": 0.11089999973773956,
+          "sync_wall_ms_six_steps": 0.22421986795961857
+        },
+        {
+          "device_ms_six_steps": 0.11851999908685684,
+          "sync_wall_ms_six_steps": 0.22211996838450432
+        },
+        {
+          "device_ms_six_steps": 0.1163799986243248,
+          "sync_wall_ms_six_steps": 0.22545014508068562
+        },
+        {
+          "device_ms_six_steps": 0.1171799972653389,
+          "sync_wall_ms_six_steps": 0.22640987299382687
+        },
+        {
+          "device_ms_six_steps": 0.1252399981021881,
+          "sync_wall_ms_six_steps": 0.23987004533410072
+        },
+        {
+          "device_ms_six_steps": 0.11534000188112259,
+          "sync_wall_ms_six_steps": 0.2248899545520544
+        },
+        {
+          "device_ms_six_steps": 0.13036000728607178,
+          "sync_wall_ms_six_steps": 0.2329801209270954
+        }
+      ],
+      "median_device_ms_six_steps": 0.11521000042557716,
+      "median_sync_wall_ms_six_steps": 0.22551498841494322
+    },
+    {
+      "arm": "dynamic",
+      "samples": [
+        {
+          "device_ms_six_steps": 2.626339912414551,
+          "sync_wall_ms_six_steps": 2.751650055870414
+        },
+        {
+          "device_ms_six_steps": 2.621619939804077,
+          "sync_wall_ms_six_steps": 2.802629955112934
+        },
+        {
+          "device_ms_six_steps": 2.6239800453186035,
+          "sync_wall_ms_six_steps": 2.7655300218611956
+        },
+        {
+          "device_ms_six_steps": 2.619760036468506,
+          "sync_wall_ms_six_steps": 2.773570129647851
+        },
+        {
+          "device_ms_six_steps": 2.6176199913024902,
+          "sync_wall_ms_six_steps": 2.8210801538079977
+        },
+        {
+          "device_ms_six_steps": 2.6205999851226807,
+          "sync_wall_ms_six_steps": 2.7836200315505266
+        },
+        {
+          "device_ms_six_steps": 2.634079933166504,
+          "sync_wall_ms_six_steps": 2.7352699544280767
+        },
+        {
+          "device_ms_six_steps": 2.637939929962158,
+          "sync_wall_ms_six_steps": 2.7480400167405605
+        },
+        {
+          "device_ms_six_steps": 2.640120029449463,
+          "sync_wall_ms_six_steps": 2.7542898897081614
+        },
+        {
+          "device_ms_six_steps": 2.6435599327087402,
+          "sync_wall_ms_six_steps": 2.7546898927539587
+        },
+        {
+          "device_ms_six_steps": 2.6331799030303955,
+          "sync_wall_ms_six_steps": 2.739909803494811
+        },
+        {
+          "device_ms_six_steps": 2.6383800506591797,
+          "sync_wall_ms_six_steps": 2.7489701751619577
+        },
+        {
+          "device_ms_six_steps": 2.6329400539398193,
+          "sync_wall_ms_six_steps": 2.741039963439107
+        },
+        {
+          "device_ms_six_steps": 2.632159948348999,
+          "sync_wall_ms_six_steps": 2.7523699682205915
+        },
+        {
+          "device_ms_six_steps": 2.634860038757324,
+          "sync_wall_ms_six_steps": 2.767350059002638
+        },
+        {
+          "device_ms_six_steps": 2.63811993598938,
+          "sync_wall_ms_six_steps": 2.746189944446087
+        },
+        {
+          "device_ms_six_steps": 2.6520800590515137,
+          "sync_wall_ms_six_steps": 2.766620134934783
+        },
+        {
+          "device_ms_six_steps": 2.640660047531128,
+          "sync_wall_ms_six_steps": 2.7582100592553616
+        },
+        {
+          "device_ms_six_steps": 2.6365599632263184,
+          "sync_wall_ms_six_steps": 2.747110091149807
+        },
+        {
+          "device_ms_six_steps": 2.6426000595092773,
+          "sync_wall_ms_six_steps": 2.7454199735075235
+        },
+        {
+          "device_ms_six_steps": 2.6184000968933105,
+          "sync_wall_ms_six_steps": 2.7355600614100695
+        },
+        {
+          "device_ms_six_steps": 2.644479990005493,
+          "sync_wall_ms_six_steps": 2.7532598469406366
+        },
+        {
+          "device_ms_six_steps": 2.6302599906921387,
+          "sync_wall_ms_six_steps": 2.7425899170339108
+        },
+        {
+          "device_ms_six_steps": 2.6475400924682617,
+          "sync_wall_ms_six_steps": 2.75818002410233
+        }
+      ],
+      "median_device_ms_six_steps": 2.634469985961914,
+      "median_sync_wall_ms_six_steps": 2.752814907580614
+    }
+  ]
+}

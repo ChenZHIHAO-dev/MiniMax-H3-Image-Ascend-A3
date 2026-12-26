@@ -21,4 +21,10 @@
 
 测试主机未安装 torch / Ascend 运行栈，本次没有运行依赖 torch 的数值测试或 NPU 端到端重测。历史实测按原条件报告。原 `start.sh` Git mode 为 `100755`；Windows 导出目录在以后初始化发布索引时应为该文件保留 executable bit，README 当前使用 `bash start.sh`。
 
-原源树未包含根 LICENSE，源仓元数据与组件许可的边界见 [licenses.md](licenses.md)。发布目录只保存必要源码和整理后的文档，私有源克隆与一次性检查工具均位于目录外。
+原源树未包含根 LICENSE；后续作品集补充了作者授权的 Apache-2.0 根 LICENSE，组件许可边界见 [licenses.md](licenses.md)。发布目录只保存必要源码和整理后的文档，私有源克隆与一次性检查工具均位于目录外。
+
+## 组件实验扩展核验
+
+后续本地作品集在独立 `labs/`、`benchmarks/` 增加模块，未修改上述封存启动、配置、补丁、脚本、测试、工具、模型配置和示例。Windows Python 3.14 + 官方 PyTorch 2.10.0+cpu 实跑 CPU tensor 测试，含布局参考、投影目录、输入守卫、设备选择、交替顺序和输出不可覆盖；原引擎准备 7 项单测仍通过。Ruff 只检查新增 labs，JSON/CSV 与相对文件链接检查不访问外链、不验证远端标题锚点。CI 工作流增加上述 CPU 检查，设备实验按其独立结果记录。
+
+历史 A3 AdaLN 及新增 A3-host IPC 数值来自各自实际运行，完整边界与逐样本文件见 [benchmarks](../benchmarks/README.md)。后续功耗与融合实测按同一索引独立添加，不回写封存模型成绩。
