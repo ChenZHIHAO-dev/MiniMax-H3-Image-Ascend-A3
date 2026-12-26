@@ -11,13 +11,13 @@
 [![Upstream PRs: 5](https://img.shields.io/badge/Upstream_PRs-5-16a34a)](#公开贡献)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-475569)](LICENSE)
 
-[A/B/C 实测](#同条件端到端结果) · [质量](#质量与适用边界) · [实现](#实现要点) · [复现](#复现入口) · [Labs](labs/README.md) · [比赛参考](docs/competition-references.md) · [笔记](#阅读材料)
+[A/B/C 实测](#同条件端到端结果) · [质量](#质量与适用边界) · [源码地图](docs/source-map.md) · [复现](#复现入口) · [Labs](labs/README.md) · [比赛参考](docs/competition-references.md) · [笔记](#阅读材料)
 
 </div>
 
 面向 AI Infra 工程与社区复现的双芯推理优化项目：在 vLLM-Omni 上运行完整六步、4096×4096 文生图，围绕算子融合、张量/序列并行、通信、权重卸载与主机内存治理优化端到端服务。DiT 与文本编码器使用 BF16；VAE 保留 FP32 master 权重，在 BF16 autocast 内解码，不使用量化。
 
-源码基于封存提交 `17fb518`；启动、配置、补丁、脚本与测试均按 Git blob 原样导出。参见[来源和文件指纹](docs/provenance.md)。
+发布仓基于封存提交 `17fb518`，包含启动、配置、Python/Triton 实现、内核补丁与测试。Ascend C 的 LaserAttention 改动以补丁和编译对象交付，完整基础内核由指定镜像中的 MindIE-SD 提供。参见[源码入口](docs/source-map.md)和[来源与文件指纹](docs/provenance.md)。
 
 | A 档同条件时间下降 | B 档同条件时间下降 | C 档同条件时间下降 | 历史官方基线 |
 |:---:|:---:|:---:|:---:|
