@@ -17,13 +17,21 @@
 
 面向 AI Infra 工程与社区复现的双芯推理优化项目：在 vLLM-Omni 上运行完整六步、4096×4096 文生图，围绕算子融合、张量/序列并行、通信、权重卸载与主机内存治理优化端到端服务。DiT 与文本编码器使用 BF16；VAE 保留 FP32 master 权重，在 BF16 autocast 内解码，不使用量化。
 
-发布仓基于封存提交 `17fb518`，包含启动、配置、Python/Triton 实现、内核补丁与测试。Ascend C 的 LaserAttention 改动以补丁和编译对象交付，完整基础内核由指定镜像中的 MindIE-SD 提供。参见[源码入口](docs/source-map.md)和[来源与文件指纹](docs/provenance.md)。
+发布仓基于封存提交 `17fb518`，包含启动脚本、配置、Python/Triton 实现、内核补丁与测试。LaserAttention 的 Ascend C 改动随补丁和编译对象交付，基础源码来自指定镜像中的 MindIE-SD。[源码入口](docs/source-map.md) · [来源与文件指纹](docs/provenance.md)
 
-| A 档同条件时间下降 | B 档同条件时间下降 | C 档同条件时间下降 | 历史官方基线 |
-|:---:|:---:|:---:|:---:|
-| **7.68%** · 13.368 s/image | **5.90%** · 15.710 s/image | **5.08%** · 16.169 s/image | **53.06 分** · `a778d66` |
+## 同条件端到端结果
 
-以上 A/B/C 为最终 `17fb518` 相对基线的本地配对补测，指标是 C5 吞吐均摊时间；官方 53.06 分归属基线 `a778d66`。资源、计时与质量记录见下文。
+在同一 Ascend910_9382 双芯环境中，基线 `a778d66` 与最终版 `17fb518` 按档位配对测试。两版均使用固定提示词与种子、5 并发、4096 × 4096 输出和完整六步去噪。每轮预热 1 次后生成 15 张正式图像。均摊耗时按正式请求的客户端总墙钟时间除以成功张数计算，包含客户端响应处理，计时从预热后开始。
+
+| 档位 | 每芯 AIC / AIV | 服务 CPU 亲和性 | 内存占位目标 | 基线 (s/张) | 最终版 (s/张) | 同档耗时降幅 |
+|---|---:|---:|---:|---:|---:|---:|
+| A | 24 / 48（全核） | 8 CPU | 无 | 14.479 | **13.368** | **7.68%** |
+| B | 20 / 40（流限核） | 8 CPU | 64 GiB | 16.694 | **15.710** | **5.90%** |
+| C | 20 / 40（流限核） | 2 CPU | 80 GiB | 17.034 | **16.169** | **5.08%** |
+
+服务 CPU 亲和性按两个推理进程共用的 CPU 集合计数。六轮共 90 张正式请求全部成功，OOM kill 增量为 0。各档 cgroup 内存硬上限均为 128 GiB。B/C 通过计算流限核，物理芯片均为 9382。独立进程在 B/C 施加额外内存压力，两档的内存分配触限计数（`failcnt`）均有增加。[逐轮计时、HBM、PSS 与请求记录](evidence/symmetric-profiles/symmetric-profile-results.json)
+
+## 推理架构
 
 ```mermaid
 flowchart LR
@@ -59,22 +67,6 @@ flowchart LR
 PR 为贡献记录，表中版本用于绑定证据，不表示已合并。#12345/#12346 当前只读核验为 open；其他状态以链接为准。[公开贡献研究](evidence/peer-pr-study.md)含更广泛案例，历史记录日期与当前 head 可能不同。
 
 共享存储的 CUDA 独立验证见 [RTX 6000 Ada 回归评论](https://github.com/vllm-project/vllm-omni/pull/12346#issuecomment-8054171545)。这是该补丁的跨设备功能证据，不是 A3 最终模型质量门禁的替代。
-
-## 同条件端到端结果
-
-同一 Ascend910_9382 双芯、C5 并发、固定提示词/种子、4K、完整六步；每组一次预热后 15 张，以下为总墙钟除以张数的吞吐均摊时间，包含客户端响应处理，不含启动。基线 `a778d66` 与最终提交 `17fb518` 在各档使用相同资源协议。B/C 是在 9382 上限制计算流，并非实测物理 9362。
-
-表中 AIC/AIV 均为每个 Die 的核数或流上限；服务 CPU 数是两 rank 所用亲和集合的大小。
-
-| 档位 | 两组相同资源 | 基线 s/image | 最终 s/image | 时间下降 |
-|---|---|---:|---:|---:|
-| A | 物理 24 AIC / 48 AIV，每服务 8 CPU，无额外 holder | 14.479 | 13.368 | 7.68% |
-| B | 流限制 20 AIC / 40 AIV，8 CPU，64 GiB holder | 16.694 | 15.710 | 5.90% |
-| C | 流限制 20 AIC / 40 AIV，2 CPU，80 GiB holder | 17.034 | 16.169 | 5.08% |
-
-cgroup 内存硬上限为 128 GiB；六个正式组共 90/90 请求成功，未记录 OOM kill。holder 是额外常驻内存占位，不代表服务本身占用 64/80 GiB。内存接近上限且出现 failcnt，因此保留压力条件解释。完整精度值和资源记录见[对称档位结果](evidence/symmetric-profiles/symmetric-profile-results.json)。三档分别比较各自配对条件。
-
-**官方结果单列：**基线 `a778d66` 的历史官方得分为 **53.060811**，15 张用时 **281.635 s**。该结果属于基线；现有官方日志未提供可绑定最终 `17fb518` 的正式得分。上表为本地同条件补测。
 
 ## 质量与适用边界
 
@@ -113,13 +105,13 @@ bash start.sh --model-dir /home/model_weights/MiniMax-H3-Image
 python3 scripts/smoke.py --base-url http://localhost:18089 --request examples/zh4k-001.json --out local/runs/smoke-001
 ```
 
-C5 计时使用从对称档位原件提取的真实客户端：
+以下客户端按 5 并发协议执行端到端计时。
 
 ```bash
 python3 tools/bench_concurrent.py --base-url http://localhost:18089 --out local/runs/c5-001 --concurrency 5 --warmup 1 --requests 15 --label A-final
 ```
 
-输出 `bench_report.json` 中 `formal_seconds` 与 `seconds_per_image` 为客户端墙钟；`projected_score` 只是公式估算。每次使用新的结果目录，检查所有请求成功和图像规格。B/C 的实际流限制补丁、CPU/holder/cgroup 协议须先按[复现细节](docs/reproduction.md)安排，再运行客户端。
+`bench_report.json` 的 `formal_seconds` 记录正式请求的总墙钟时间，`seconds_per_image` 记录每张均摊耗时。每轮用新的结果目录，核对请求成功数与图像规格。B/C 的流限核、CPU 亲和性和内存占位设置见[复现细节](docs/reproduction.md)。
 
 复现实验应分别保存提交/补丁指纹、物理芯片身份、流 AIC/AIV 上限、服务/客户端亲和性、cgroup 硬限额、holder 实际 RSS、预热及请求顺序、固定种子、HTTP 输出哈希、总墙钟、HBM 与 OOM 计数。只改其中一项后重新配对测量。不能把降低流限额直接称作物理 SKU 切换。
 
