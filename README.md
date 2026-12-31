@@ -56,17 +56,17 @@ flowchart LR
 
 ## 公开贡献
 
-| 项目 | PR / 当前验证版本 | 状态 | 工作与证据 |
+| 项目 | PR / 提交 | 状态 | 工作与证据 |
 |---|---|---|---|
 | vLLM-Omni | [#12345](https://github.com/vllm-project/vllm-omni/pull/12345), `7d27aa3` | Open，等待评审 | Q/K 联合 RMSNorm+RoPE；Ascend 形状与工作负载验证，保留长度相关收益边界，默认关闭 |
-| vLLM-Omni | [#12346](https://github.com/vllm-project/vllm-omni/pull/12346), `7411657a` | Open，等待评审 | 分层卸载共享存储；RTX 6000 Ada 独立回归 80 次 forward 输出完全一致，内存生命周期检查独立于本项目整体吞吐 |
-| MindIE-SD | [#1148](https://gitcode.com/Ascend/MindIE-SD/pull/1148), `f805ac2` | 以 PR 页面为准 | Laser attention 原生优化；指定版本设备 A/B 与数值检查 |
+| vLLM-Omni | [#12346](https://github.com/vllm-project/vllm-omni/pull/12346), `6a58536` | Open，等待评审 | 分层卸载主机缓冲区复用。CPU 回归覆盖旧存储释放与部分重叠检测 |
+| MindIE-SD | [#1148](https://gitcode.com/Ascend/MindIE-SD/pull/1148), `f805ac2` | Open，等待评审 | LaserAttention 流水优化，已完成 A3 算子 A/B 与数值回归 |
 | MindIE-SD | [#1150](https://gitcode.com/Ascend/MindIE-SD/pull/1150), `08e3a505` | ✅ Merged (2026-12-29) | 注意力掩码边界修复；CPU UBSan 与设备验证范围分别记录 |
-| Model-Agent | [#10584](https://gitcode.com/Ascend/model-agent/pull/10584), `14f24d8a` | 以 PR 页面为准 | 提交系统报告、资源口径与复现材料 |
+| Model-Agent | [#10584](https://gitcode.com/Ascend/model-agent/pull/10584), `14f24d8a` | Open，等待评审 | 提交系统报告、资源口径与复现材料 |
 
-PR 为贡献记录，表中版本用于绑定证据，不表示已合并。#12345/#12346 当前只读核验为 open；其他状态以链接为准。[公开贡献研究](evidence/peer-pr-study.md)含更广泛案例，历史记录日期与当前 head 可能不同。
+表中标为 ✅ Merged 的 PR 已合入，其余仍处于 Open 或评审阶段。[公开贡献研究](evidence/peer-pr-study.md)
 
-共享存储的 CUDA 独立验证见 [RTX 6000 Ada 回归评论](https://github.com/vllm-project/vllm-omni/pull/12346#issuecomment-8054171545)。这是该补丁的跨设备功能证据，不是 A3 最终模型质量门禁的替代。
+`#12346` 的早期提交 `7411657a` 在 RTX 6000 Ada 上完成了 80 次独立 CUDA 前向回归，输出均逐位一致。[独立验证记录](https://github.com/vllm-project/vllm-omni/pull/12346#issuecomment-8054171545)
 
 ## 质量与适用边界
 
