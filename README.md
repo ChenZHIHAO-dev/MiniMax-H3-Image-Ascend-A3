@@ -53,7 +53,7 @@ flowchart LR
 | vLLM-Omni | [#12345](https://github.com/vllm-project/vllm-omni/pull/12345), `7d27aa3` | Open，等待评审 | Q/K 联合 RMSNorm+RoPE；Ascend 形状与工作负载验证，保留长度相关收益边界，默认关闭 |
 | vLLM-Omni | [#12346](https://github.com/vllm-project/vllm-omni/pull/12346), `7411657a` | Open，等待评审 | 分层卸载共享存储；RTX 6000 Ada 独立回归 80 次 forward 输出完全一致，内存生命周期检查独立于本项目整体吞吐 |
 | MindIE-SD | [#1148](https://gitcode.com/Ascend/MindIE-SD/pull/1148), `f805ac2` | 以 PR 页面为准 | Laser attention 原生优化；指定版本设备 A/B 与数值检查 |
-| MindIE-SD | [#1150](https://gitcode.com/Ascend/MindIE-SD/pull/1150), `08e3a505` | 以 PR 页面为准 | 注意力掩码边界修复；CPU UBSan 与设备验证范围分别记录 |
+| MindIE-SD | [#1150](https://gitcode.com/Ascend/MindIE-SD/pull/1150), `08e3a505` | ✅ Merged (2026-12-29) | 注意力掩码边界修复；CPU UBSan 与设备验证范围分别记录 |
 | Model-Agent | [#10584](https://gitcode.com/Ascend/model-agent/pull/10584), `14f24d8a` | 以 PR 页面为准 | 提交系统报告、资源口径与复现材料 |
 
 PR 为贡献记录，表中版本用于绑定证据，不表示已合并。#12345/#12346 当前只读核验为 open；其他状态以链接为准。[公开贡献研究](evidence/peer-pr-study.md)含更广泛案例，历史记录日期与当前 head 可能不同。
